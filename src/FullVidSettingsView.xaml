@@ -6,13 +6,8 @@
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:local="clr-namespace:FullVid"
              mc:Ignorable="d"
-             d:DesignHeight="520" d:DesignWidth="640">
+             d:DesignHeight="520" d:DesignWidth="720">
     <UserControl.Resources>
-        <ObjectDataProvider x:Key="VideoQualityValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
-            <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="local:VideoQuality"/>
-            </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>
         <ObjectDataProvider x:Key="CookieModeValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="local:CookieMode"/>
@@ -23,177 +18,354 @@
                 <x:Type TypeName="local:PlayerBarStyle"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
+
+        <!-- Rail palette, from UniPlaySong's settings rail so the two add-ons read as siblings. -->
+        <SolidColorBrush x:Key="NavGround" Color="#12171E"/>
+        <SolidColorBrush x:Key="NavSurface" Color="#1A222C"/>
+        <SolidColorBrush x:Key="NavSelected" Color="#232D3A"/>
+        <SolidColorBrush x:Key="NavStroke" Color="#31404F"/>
+        <SolidColorBrush x:Key="NavAccent" Color="#4CC2FF"/>
+        <SolidColorBrush x:Key="NavText" Color="#9AA7B4"/>
+        <SolidColorBrush x:Key="NavTextActive" Color="#FFFFFF"/>
+
+        <!-- One short line under a setting. Anything longer goes in the setting's ToolTip. -->
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="24,2,0,0"/>
+        </Style>
+
+        <!-- Left label of a label + control row. -->
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="130"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Rail entry: full-width row, selection marked by the row's own left border. -->
+        <Style x:Key="NavRailItem" TargetType="TabItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Row"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="3,0,0,0"
+                                Padding="13,9"
+                                TextElement.Foreground="{StaticResource NavText}"
+                                TextElement.FontSize="12.5">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource NavSurface}"/>
+                                <Setter TargetName="Row" Property="TextElement.Foreground" Value="{StaticResource NavTextActive}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource NavSelected}"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource NavAccent}"/>
+                                <Setter TargetName="Row" Property="TextElement.Foreground" Value="{StaticResource NavTextActive}"/>
+                                <Setter TargetName="Row" Property="TextElement.FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Page entry: an underline, so the strip reads as subordinate to the rail. -->
+        <Style x:Key="NavStripItem" TargetType="TabItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Tab"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0,0,0,2"
+                                Padding="13,8,13,6"
+                                TextElement.Foreground="{StaticResource NavText}"
+                                TextElement.FontSize="12">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tab" Property="TextElement.Foreground" Value="{StaticResource NavTextActive}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource NavAccent}"/>
+                                <Setter TargetName="Tab" Property="TextElement.Foreground" Value="{StaticResource NavTextActive}"/>
+                                <Setter TargetName="Tab" Property="TextElement.FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The rail of groups. MinWidth, not Width, so a longer group name widens it instead of clipping. -->
+        <Style x:Key="NavRail" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource NavRailItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    Background="{StaticResource NavGround}"
+                                    BorderBrush="{StaticResource NavStroke}"
+                                    BorderThickness="0,0,1,0">
+                                <ScrollViewer MinWidth="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel IsItemsHost="True" Margin="0,8"/>
+                                </ScrollViewer>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The page strip inside a group. Keyed, not implicit, so it never restyles a TabControl on a page. -->
+        <Style x:Key="NavStrip" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource NavStripItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top"
+                                    Background="{StaticResource NavSurface}"
+                                    BorderBrush="{StaticResource NavStroke}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="8,0,8,0">
+                                <!-- WrapPanel: in a narrow window the pages wrap instead of running out of reach. -->
+                                <WrapPanel Orientation="Horizontal" IsItemsHost="True"/>
+                            </Border>
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
-    <TabControl Margin="8" Background="Transparent">
-        <!-- ===================== GENERAL ===================== -->
-        <TabItem Header="General">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="20">
-                    <TextBlock Text="Download Tools" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
-                    <TextBlock Text="FullReel uses yt-dlp to fetch videos and ffmpeg to process them. Point each to its .exe."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,14"/>
+    <!-- Two-level navigation: groups on the rail, pages on each group's strip. Every group is a
+         strip, even with one page, so a page can be added later without restructuring the group. -->
+    <TabControl Style="{StaticResource NavRail}">
 
-                    <!-- yt-dlp -->
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="yt-dlp Path:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.YtDlpPath, UpdateSourceTrigger=PropertyChanged}" Width="320" Margin="0,0,10,0"/>
-                        <Button Content="Browse..." Width="80" Command="{Binding BrowseYtDlp}"/>
-                        <TextBlock Text="{Binding YtDlpStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
-                    </StackPanel>
-
-                    <!-- ffmpeg -->
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="ffmpeg Path:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.FfmpegPath, UpdateSourceTrigger=PropertyChanged}" Width="320" Margin="0,0,10,0"/>
-                        <Button Content="Browse..." Width="80" Command="{Binding BrowseFfmpeg}"/>
-                        <TextBlock Text="{Binding FfmpegStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
-                    </StackPanel>
-
-                    <!-- deno (yt-dlp JS runtime) -->
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="deno Path:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.DenoPath, UpdateSourceTrigger=PropertyChanged}" Width="320" Margin="0,0,10,0"/>
-                        <Button Content="Browse..." Width="80" Command="{Binding BrowseDeno}"/>
-                        <TextBlock Text="{Binding DenoStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
-                    </StackPanel>
-                    <TextBlock Text="deno is yt-dlp's JS runtime — YouTube now needs it to decode video streams. Without it, search and downloads may return nothing."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="110,2,0,0"/>
-
-                    <Separator Margin="0,16"/>
-
-                    <TextBlock Text="General Settings" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <CheckBox Content="Prefer HD playback (recommended)"
-                              IsChecked="{Binding Settings.ForceHdPlayback}"/>
-                    <TextBlock Text="Asks YouTube for the best quality the source offers instead of its (often low) automatic pick. Falls back to automatic quality if the connection can't keep up or YouTube declines. Note: the source upload still matters — some channels upload choppy or low-bitrate videos, while others (e.g. official publisher channels) look excellent at the same resolution."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,2,0,0"/>
-                    <CheckBox Content="Prefer 1080p first"
-                              IsChecked="{Binding Settings.Prefer1080pFirst}"
-                              IsEnabled="{Binding Settings.ForceHdPlayback}" Margin="24,8,0,0"/>
-                    <TextBlock Text="By default HD playback reaches for the highest format available (1440p/4K when the source has it). Turn this on to cap at 1080p instead — a lighter default that still looks sharp on 1080p screens. Only applies when HD playback is on."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="48,2,0,0"/>
-                    <CheckBox Content="Pause UniPlaySong while a trailer plays"
-                              IsChecked="{Binding Settings.PauseUniPlaySong}" Margin="0,12,0,0"/>
-                    <TextBlock Text="Pauses UniPlaySong's game music while a video plays, and resumes it on close. Does nothing if UniPlaySong isn't installed."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,2,0,0"/>
-                    <CheckBox Content="Pause only in the player, not while searching"
-                              IsChecked="{Binding Settings.PausePlayerOnly}"
-                              IsEnabled="{Binding Settings.PauseUniPlaySong}" Margin="24,8,0,0"/>
-                    <TextBlock Text="By default UniPlaySong is paused for the whole FullReel session (from the moment the search opens). Turn this on to keep the music playing while you browse results — it pauses only when a video actually starts playing."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="48,2,0,0"/>
-
-                    <Separator Margin="0,16"/>
-
-                    <TextBlock Text="Player" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Controls bar:" VerticalAlignment="Center" Width="110"/>
-                        <ComboBox Width="160" SelectedItem="{Binding SelectedBarStyle}"
-                                  ItemsSource="{Binding Source={StaticResource PlayerBarStyleValues}}"/>
-                    </StackPanel>
-                    <TextBlock Text="Frosted-glass looks for the player's controls bar. Preview below updates as you pick. Performance = a plain strip below the video (no glass) — pick it if you ever see stutter."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="110,2,0,8"/>
-
-                    <!-- Live preview of the selected glass style (real backdrop-filter render). -->
-                    <Border Margin="110,4,0,0" Width="420" HorizontalAlignment="Left"
-                            BorderBrush="#3C3C3C" BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
-                        <Image Source="{Binding BarStylePreviewPath}" Width="420" Height="160" Stretch="Fill"/>
-                    </Border>
-
-                    <CheckBox Content="Auto-hide the bottom bar when the player is fullscreen"
-                              IsChecked="{Binding Settings.FullscreenBarAutoHide}" Margin="0,12,0,0"/>
-                    <TextBlock Text="Unchecked: the controls bar stays visible in fullscreen. RB / P toggles it during playback either way."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,2,0,0"/>
-
-                    <CheckBox Content="Keep the controls bar visible over black video (recommended)"
-                              IsChecked="{Binding Settings.KeepBarOverBlack}" Margin="0,12,0,0"/>
-                    <TextBlock Text="Works around a WebView2 bug where the glass bar can vanish over solid-black video frames (letterboxed content). Nudges the video by a few pixels; the crop is symmetric and imperceptible on normal video. Uncheck only if you want the exact original framing."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,2,0,0"/>
-
-                    <Separator Margin="0,16"/>
-
-                    <TextBlock Text="Search" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Results to show:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.SearchResultCount}" Width="60"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Query template:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.QueryTemplate}" Width="320"/>
-                    </StackPanel>
-                    <TextBlock Text="Use {name} as the game-name placeholder." FontSize="11" Foreground="Gray" Margin="110,0,0,0"/>
-
-                    <Separator Margin="0,16"/>
-
-                    <TextBlock Text="Download" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Quality:" VerticalAlignment="Center" Width="110"/>
-                        <!-- Bound to the view model's ordered list, not Enum.GetValues, so the
-                             options read highest-first. See DownloadQualityOptions. -->
-                        <ComboBox Width="140" SelectedItem="{Binding Settings.DownloadQuality}"
-                                  ItemsSource="{Binding DownloadQualityOptions}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Cookies source:" VerticalAlignment="Center" Width="110"/>
-                        <ComboBox Width="140" SelectedItem="{Binding Settings.CookiesSource}"
-                                  ItemsSource="{Binding Source={StaticResource CookieModeValues}}"/>
-                    </StackPanel>
-                    <TextBlock Text="Leave on None unless a download fails as age-restricted or region-locked. Browser cookies (esp. Chrome/Edge) often fail to extract on recent versions — if so, use a custom cookies.txt file instead, or close the browser first."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="110,2,0,0"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,5">
-                        <TextBlock Text="Custom cookies file:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.CustomCookiesFilePath, UpdateSourceTrigger=PropertyChanged}" Width="320" Margin="0,0,10,0"/>
-                        <Button Content="Browse..." Width="80" Command="{Binding BrowseCookiesFile}"/>
-                    </StackPanel>
-
-                    <CheckBox Content="Retry with a different YouTube client when only low quality is offered"
-                              IsChecked="{Binding Settings.AutoClientFallback}" Margin="0,14,0,0"/>
-                    <TextBlock Text="YouTube sometimes hands yt-dlp only the low-resolution combined formats (360p/720p), which no quality setting can override. When that happens FullReel retries once using a client that exposes the full resolution list. Leave this on."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,2,0,0"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <TextBlock Text="Player client:" VerticalAlignment="Center" Width="110"/>
-                        <TextBox Text="{Binding Settings.YtDlpPlayerClient, UpdateSourceTrigger=PropertyChanged}" Width="200"/>
-                    </StackPanel>
-                    <TextBlock Text="Advanced — leave empty. Empty means yt-dlp picks the client, which is kept up to date with YouTube's changes. Only set one (e.g. android_vr) if downloads stay low quality after updating yt-dlp."
-                               FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="110,2,0,0"/>
-
-                    <TextBlock Text="If videos download at 360p or 720p regardless of the quality setting, update yt-dlp first — that resolves it in most cases."
-                               FontSize="11" Foreground="#C8A24B" TextWrapping="Wrap" Margin="0,10,0,0"/>
-                </StackPanel>
-            </ScrollViewer>
+        <TabItem Header="Setup">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="Tools">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="yt-dlp path:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.YtDlpPath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
+                                <Button Content="Browse..." Width="80" Command="{Binding BrowseYtDlp}"/>
+                                <TextBlock Text="{Binding YtDlpStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="ffmpeg path:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.FfmpegPath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
+                                <Button Content="Browse..." Width="80" Command="{Binding BrowseFfmpeg}"/>
+                                <TextBlock Text="{Binding FfmpegStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,5"
+                                        ToolTip="yt-dlp needs deno to read YouTube's video streams. Without it, search and downloads may return nothing.">
+                                <TextBlock Text="deno path:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.DenoPath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
+                                <Button Content="Browse..." Width="80" Command="{Binding BrowseDeno}"/>
+                                <TextBlock Text="{Binding DenoStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock Text="All three tools must show a checkmark." Style="{StaticResource Hint}" Margin="130,6,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Troubleshooting">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <TextBlock Text="Search or downloads returning nothing?" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock TextWrapping="Wrap" Foreground="#DDDDDD" FontSize="12" LineHeight="21">
+                                <Run Text="1. All three tools must show a checkmark on Setup → Tools: yt-dlp, ffmpeg, AND deno. YouTube now needs deno to fetch videos."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="2. Use the official Windows (.exe) builds of all three. yt-dlp: yt-dlp.exe. ffmpeg: the Windows build's ffmpeg.exe. deno: the Windows deno.exe. These versions are known-good with FullReel: yt-dlp 2026.03.17, ffmpeg 8.0.1 (gyan.dev build), deno 2.7.13."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="3. Best practice: put deno.exe in the SAME folder as yt-dlp.exe."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="4. Keep the tools in a simple path (e.g. C:\Tools\), not folders with unusual characters, and off read-only or system-protected locations."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="5. If you downloaded the .exe files with a browser, right-click each → Properties → Unblock."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="6. Search works but DOWNLOADS fail? Check Downloads → Cookies. Browser cookies (esp. Chrome/Edge) often can't be read on recent versions. Set it to None, or use a custom cookies.txt file — only enable cookies for age-restricted or region-locked videos."/>
+                                <LineBreak/><LineBreak/>
+                                <Run Text="7. Still stuck? Turn on debug logging under Advanced → Debug, retry the action, then open the log folder and check FullReel.log for the error."/>
+                            </TextBlock>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
         </TabItem>
 
-        <!-- ===================== TROUBLESHOOTING ===================== -->
-        <TabItem Header="Troubleshooting">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="20">
-                    <TextBlock Text="Search or downloads returning nothing?" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <TextBlock TextWrapping="Wrap" Foreground="#DDDDDD" FontSize="12" LineHeight="21">
-                        <Run Text="1. All three tools must show a checkmark on the General tab — yt-dlp, ffmpeg, AND deno. YouTube now needs deno to fetch videos."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="2. Use the official Windows (.exe) builds of all three. yt-dlp: yt-dlp.exe. ffmpeg: the Windows build's ffmpeg.exe. deno: the Windows deno.exe. These versions are known-good with FullReel: yt-dlp 2026.03.17, ffmpeg 8.0.1 (gyan.dev build), deno 2.7.13."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="3. Best practice: put deno.exe in the SAME folder as yt-dlp.exe."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="4. Keep the tools in a simple path (e.g. C:\Tools\), not folders with unusual characters, and off read-only or system-protected locations."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="5. If you downloaded the .exe files with a browser, right-click each → Properties → Unblock."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="6. Search works but DOWNLOADS fail? Check Cookies source on the General tab. Browser cookies (esp. Chrome/Edge) often can't be read on recent versions. Set it to None, or use a custom cookies.txt file — only enable cookies for age-restricted or region-locked videos."/>
-                        <LineBreak/><LineBreak/>
-                        <Run Text="7. Still stuck? Tick 'Enable debug logging' below, retry the action, then open the log folder and check FullReel.log for the error."/>
-                    </TextBlock>
+        <TabItem Header="Player">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="Playback">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <CheckBox Content="Prefer HD playback (recommended)"
+                                      IsChecked="{Binding Settings.ForceHdPlayback}"
+                                      ToolTip="Falls back to automatic quality if the connection can't keep up. The upload itself still matters: some channels upload choppy or low-bitrate videos."/>
+                            <TextBlock Text="Plays the best quality the video offers instead of YouTube's automatic pick." Style="{StaticResource Hint}"/>
+                            <CheckBox Content="Prefer 1080p first"
+                                      IsChecked="{Binding Settings.Prefer1080pFirst}"
+                                      IsEnabled="{Binding Settings.ForceHdPlayback}" Margin="24,10,0,0"
+                                      ToolTip="A lighter default that still looks sharp on 1080p screens."/>
+                            <TextBlock Text="Caps HD playback at 1080p instead of 1440p or 4K." Style="{StaticResource Hint}" Margin="48,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Controls Bar">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Style:" Style="{StaticResource RowLabel}"/>
+                                <ComboBox Width="160" SelectedItem="{Binding SelectedBarStyle}"
+                                          ItemsSource="{Binding Source={StaticResource PlayerBarStyleValues}}"/>
+                            </StackPanel>
+                            <TextBlock Text="Performance is a plain strip with no glass. Pick it if playback stutters."
+                                       Style="{StaticResource Hint}" Margin="130,2,0,8"/>
+                            <!-- Live preview of the selected style (a real render of each look). -->
+                            <Border Margin="130,4,0,0" Width="420" HorizontalAlignment="Left"
+                                    BorderBrush="#3C3C3C" BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
+                                <Image Source="{Binding BarStylePreviewPath}" Width="420" Height="160" Stretch="Fill"/>
+                            </Border>
 
-                    <Separator Margin="0,18"/>
+                            <CheckBox Content="Auto-hide the controls bar when the player is fullscreen"
+                                      IsChecked="{Binding Settings.FullscreenBarAutoHide}" Margin="0,16,0,0"/>
+                            <TextBlock Text="RB / P toggles the bar during playback either way." Style="{StaticResource Hint}"/>
 
-                    <StackPanel Orientation="Horizontal">
-                        <CheckBox Content="Enable debug logging (FullReel.log)"
-                                  IsChecked="{Binding Settings.EnableDebugLogging}" VerticalAlignment="Center"/>
-                        <Button Content="Open Log Folder" Width="120" Margin="16,0,0,0"
-                                Command="{Binding OpenLogFolder}"/>
-                    </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
+                            <CheckBox Content="Keep the controls bar visible over black video (recommended)"
+                                      IsChecked="{Binding Settings.KeepBarOverBlack}" Margin="0,12,0,0"
+                                      ToolTip="The crop is even on all sides and invisible on normal video. Turn off only if you want the exact original framing."/>
+                            <TextBlock Text="Stops the bar from disappearing on black frames by trimming a few pixels." Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
         </TabItem>
+
+        <TabItem Header="Search">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="Results">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Results to show:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.SearchResultCount}" Width="60" ToolTip="1 to 50."/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Trailers search:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.QueryTemplate}" Width="300"/>
+                            </StackPanel>
+                            <TextBlock Text="{}{name} is replaced by the game's name." Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </TabItem>
+
+        <TabItem Header="Downloads">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="Quality">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Quality:" Style="{StaticResource RowLabel}"/>
+                                <!-- The view model's ordered list, not Enum.GetValues, so options read highest-first. -->
+                                <ComboBox Width="140" SelectedItem="{Binding Settings.DownloadQuality}"
+                                          ItemsSource="{Binding DownloadQualityOptions}"/>
+                            </StackPanel>
+                            <TextBlock Text="Downloads land as the game's trailer in ExtraMetadataLoader." Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Cookies">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal" Margin="0,5"
+                                        ToolTip="Browser cookies (especially Chrome and Edge) often can't be read on recent versions. If so, use a custom cookies.txt file, or close the browser first.">
+                                <TextBlock Text="Cookies source:" Style="{StaticResource RowLabel}"/>
+                                <ComboBox Width="140" SelectedItem="{Binding Settings.CookiesSource}"
+                                          ItemsSource="{Binding Source={StaticResource CookieModeValues}}"/>
+                            </StackPanel>
+                            <TextBlock Text="Leave on None unless a download fails as age-restricted or region-locked."
+                                       Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,5">
+                                <TextBlock Text="Custom cookies file:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.CustomCookiesFilePath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
+                                <Button Content="Browse..." Width="80" Command="{Binding BrowseCookiesFile}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Client">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <CheckBox Content="Retry with another YouTube client when only low quality is offered"
+                                      IsChecked="{Binding Settings.AutoClientFallback}"
+                                      ToolTip="YouTube sometimes offers only 360p or 720p, which no quality setting can override. FullReel then retries once with a client that offers the full range."/>
+                            <TextBlock Text="Leave on." Style="{StaticResource Hint}"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0"
+                                        ToolTip="Empty lets yt-dlp pick, and yt-dlp keeps up with YouTube's changes. Only set one (e.g. android_vr) if downloads stay low quality after updating yt-dlp.">
+                                <TextBlock Text="Player client:" Style="{StaticResource RowLabel}"/>
+                                <TextBox Text="{Binding Settings.YtDlpPlayerClient, UpdateSourceTrigger=PropertyChanged}" Width="200"/>
+                            </StackPanel>
+                            <TextBlock Text="Leave empty. Stuck at 360p or 720p? Update yt-dlp first."
+                                       Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </TabItem>
+
+        <TabItem Header="Integrations">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="UniPlaySong">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <CheckBox Content="Pause UniPlaySong while FullReel is open"
+                                      IsChecked="{Binding Settings.PauseUniPlaySong}"
+                                      ToolTip="Does nothing if UniPlaySong isn't installed."/>
+                            <TextBlock Text="Its music resumes when you close FullReel." Style="{StaticResource Hint}"/>
+                            <CheckBox Content="Pause only in the player, not while searching"
+                                      IsChecked="{Binding Settings.PausePlayerOnly}"
+                                      IsEnabled="{Binding Settings.PauseUniPlaySong}" Margin="24,10,0,0"/>
+                            <TextBlock Text="Keeps the music playing while you browse results." Style="{StaticResource Hint}" Margin="48,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </TabItem>
+
+        <TabItem Header="Advanced">
+            <TabControl Style="{StaticResource NavStrip}">
+                <TabItem Header="Debug">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Enable debug logging (FullReel.log)"
+                                          IsChecked="{Binding Settings.EnableDebugLogging}" VerticalAlignment="Center"/>
+                                <Button Content="Open Log Folder" Width="120" Margin="16,0,0,0"
+                                        Command="{Binding OpenLogFolder}"/>
+                            </StackPanel>
+                            <TextBlock Text="Turn on only while chasing a problem." Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </TabItem>
+
     </TabControl>
 </UserControl>

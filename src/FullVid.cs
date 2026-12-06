@@ -298,11 +298,11 @@ namespace FullVid
             else
             {
                 // Surface the phase that failed (yt-dlp download vs ffmpeg conversion) so the user
-                // knows which tool to look at; point them at the log + Troubleshooting tab.
+                // knows which tool to look at; point them at the log.
                 var detail = string.IsNullOrWhiteSpace(lastStatus) ? "" : "\n\n" + lastStatus;
                 _api.Dialogs.ShowErrorMessage(
                     "Trailer download failed." + detail +
-                    "\n\nEnable debug logging in FullReel settings (Troubleshooting) and check FullReel.log for the exact yt-dlp / ffmpeg error.",
+                    "\n\nEnable debug logging in FullReel settings (Advanced → Debug) and check FullReel.log for the exact yt-dlp / ffmpeg error.",
                     "FullReel");
             }
         }
