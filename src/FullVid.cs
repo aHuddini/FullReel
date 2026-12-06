@@ -68,6 +68,9 @@ namespace FullVid
             _fileLogger.IsDebugEnabled = () => _settingsViewModel?.Settings?.EnableDebugLogging == true;
             _controllerRouter = new ControllerEventRouter(_fileLogger);
 
+            if (IsFullscreen)
+                FullscreenGameMenuEntry.Attach(FindVideos, () => _settingsViewModel.Settings.ShowInFullscreenGameMenu, _fileLogger);
+
             // Without HasSettings, Playnite never surfaces the settings page even though
             // GetSettings/GetSettingsView are implemented — the add-on shows no settings entry.
             Properties = new GenericPluginProperties { HasSettings = true };

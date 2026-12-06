@@ -135,6 +135,10 @@ namespace FullVid
         private bool autoClientFallback = true;
         public bool AutoClientFallback { get => autoClientFallback; set { autoClientFallback = value; OnPropertyChanged(); } }
 
+        // Adds a FullReel row below Play/Install in Fullscreen's game menu, besides the one under Extensions.
+        private bool showInFullscreenGameMenu = true;
+        public bool ShowInFullscreenGameMenu { get => showInFullscreenGameMenu; set { showInFullscreenGameMenu = value; OnPropertyChanged(); } }
+
         private bool enableDebugLogging = false;
         public bool EnableDebugLogging { get => enableDebugLogging; set { enableDebugLogging = value; OnPropertyChanged(); } }
     }

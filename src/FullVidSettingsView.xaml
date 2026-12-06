@@ -346,6 +346,16 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+                <TabItem Header="Game Menu">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            <CheckBox Content="Show FullReel below Play in the Fullscreen game menu"
+                                      IsChecked="{Binding Settings.ShowInFullscreenGameMenu}"
+                                      ToolTip="Some themes may not show it. The Extensions entry is always there."/>
+                            <TextBlock Text="FullReel also stays under Extensions." Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
             </TabControl>
         </TabItem>
 
