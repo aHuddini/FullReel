@@ -1,0 +1,125 @@
+name: Beta release
+
+# Builds, tests and packages a beta from the chosen branch and publishes it as a GitHub pre-release
+# (X.Y.Z-betaN, the version from version.txt, N one past the highest existing beta of that version).
+# Run it from the Actions tab ("Run workflow") or: gh workflow run beta.yml --ref dev
+#
+# workflow_dispatch only sees the copy of this file on the default branch (main): edit it on both branches.
+# The pre-release never touches Manifest/installer.yaml, so a beta does not reach Playnite's add-on browser.
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Release notes, one bullet per item: separate items with |, prefix New: / Fixed: / Improved: / Known issue: to group them (empty = commits since the last release)'
+        required: false
+        default: ''
+      publish:
+        description: 'Publish the pre-release (untick for a dry run: the .pext is kept as a workflow artifact)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-release
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the beta version
+        id: ver
+        run: |
+          version="$(tr -d '\r\n ' < version.txt)"
+          # Highest existing N across releases (drafts included) and tags; a bare "-beta" counts as 1.
+          existing="$( { gh release list --limit 200 --json tagName -q '.[].tagName'; git tag -l; } \
+            | { grep -E "^${version//./\\.}-beta[0-9]*$" || true; } | sed -E "s/^.*-beta//; s/^$/1/" | sort -n | tail -1)"
+          # (grep exits 1 when nothing matches - a version's first beta - and pipefail would fail the step)
+          n=$(( ${existing:-0} + 1 ))
+          if [ "$n" -eq 1 ]; then tag="${version}-beta"; else tag="${version}-beta${n}"; fi
+          asset="FullReel-${version//./_}-beta$([ "$n" -eq 1 ] || echo "$n").pext"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+          echo "Beta: $tag ($asset)"
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Test
+        run: dotnet test tests/FullVid.Tests.csproj -c Release --no-build
+
+      # Windows PowerShell 5.1, as local builds use: pwsh's Compress-Archive writes different zip entries.
+      - name: Package
+        shell: powershell
+        run: ./scripts/package_extension.ps1
+
+      - name: Name the beta package
+        run: |
+          src="pext/FullReel-$(echo '${{ steps.ver.outputs.version }}' | tr . _).pext"
+          if [ ! -f "$src" ]; then echo "::error::Package not found: $src"; ls pext; exit 1; fi
+          cp "$src" "pext/${{ steps.ver.outputs.asset }}"
+          ls -la pext
+
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          {
+            echo "Beta build for testing. Not a release: install over the current version, and report back on what you test."
+            echo
+            if [ -n "$NOTES" ]; then
+              # Every item is its own bullet, never a run-on paragraph. Items split on | (the Run workflow form is
+              # one line) or newlines; a "Fixed:"-style prefix files the item under that heading, in manifest order.
+              items="$(printf '%s\n' "$NOTES" | tr '|' '\n' | sed -E 's/^[[:space:]]*(-[[:space:]]+)?//; s/[[:space:]]+$//' | grep -v '^$' || true)"
+              for heading in "New" "Fixed" "Improved" "Known issue"; do
+                section="$(printf '%s\n' "$items" | { grep -iE "^${heading}:" || true; } | sed -E 's/^[^:]+:[[:space:]]*/- /')"
+                if [ -n "$section" ]; then printf '### %s\n\n%s\n\n' "$heading" "$section"; fi
+              done
+              other="$(printf '%s\n' "$items" | { grep -viE '^(New|Fixed|Improved|Known issue):' || true; } | sed 's/^/- /')"
+              if [ -n "$other" ]; then printf '%s\n\n' "$other"; fi
+            else
+              prev="$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)"
+              # Only user-facing commits; ci/test/docs/chore titles mean nothing to a tester.
+              changes="$(git log --no-merges --format='- %s' ${prev:+$prev..}HEAD | grep -E '^- (fix|feat|perf)' || true)"
+              echo "## Changes since ${prev:-the start}"
+              echo
+              echo "${changes:-- No user-facing changes since the last release.}"
+            fi
+            echo
+            echo "## Install"
+            echo
+            echo "Download \`${{ steps.ver.outputs.asset }}\` below and drag it onto Playnite, or open it with Playnite."
+          } > beta_notes.md
+          cat beta_notes.md
+
+      - name: Publish pre-release
+        if: ${{ inputs.publish }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "pext/${{ steps.ver.outputs.asset }}" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "FullReel ${{ steps.ver.outputs.tag }}" \
+            --notes-file beta_notes.md
+
+      - name: Keep the package (dry run)
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.ver.outputs.tag }}-dry-run
+          path: |
+            pext/${{ steps.ver.outputs.asset }}
+            beta_notes.md
+          retention-days: 3
