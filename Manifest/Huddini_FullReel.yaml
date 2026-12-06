@@ -1,8 +1,8 @@
 AddonId: 'FullVid.087df234-b55b-4824-a7a2-3adac1aec1ec'
 Type: Generic
 Name: 'FullReel'
-Author: 'aHuddini'
-ShortDescription: 'Browse and watch YouTube videos for your games — trailers, gameplay, walkthroughs, reviews, and guides — in a fullscreen, controller-navigable player. Download trailers into the ExtraMetadataLoader folder. A complement to ExtraMetadataLoader.'
+Author: 'Huddini'
+ShortDescription: 'Browse and watch YouTube videos for your games in a beautiful, fullscreen, controller-navigable player.'
 InstallerManifestUrl: 'https://raw.githubusercontent.com/aHuddini/FullReel/main/Manifest/installer.yaml'
 SourceUrl: 'https://github.com/aHuddini/FullReel'
 Description: |
@@ -20,14 +20,13 @@ Description: |
 
   Requirements:
   - yt-dlp, ffmpeg, and deno (user-installed) for searching and downloading
-  - WebView2 Evergreen runtime (build 132+) for watching
   - ExtraMetadataLoader (optional) for the downloaded-trailer complement
 
   Perfect for:
   - Watching game trailers, gameplay, and guides on a controller from your couch
   - Quickly grabbing a trailer into ExtraMetadataLoader for a game in your library
 
-  Designed for both Desktop and Fullscreen mode.
+  Designed for Fullscreen first, Desktop second.
 Tags:
   - 'video'
   - 'youtube'
