@@ -5,11 +5,10 @@
 - C#, .NET Framework 4.6.2, WPF, Playnite SDK 6.16.0, AnyCPU (Playnite host is 32-bit).
 - **Sibling project to UniPlaySong** at `C:\Projects\UniPSound\FullVid\` (UPS is at `..\UniPlaySong\`).
 - **Design spec:** `docs/superpowers/specs/2026-07-15-fullvid-design.md` (approved).
-- **Status:** design approved, implementation not yet started.
+- **Status:** shipped. 1.0.0 (2026-07-19), 1.0.1 (2026-08-26). Betas tagged `X.Y.Z-beta[N]`.
 
-## Build Workflow (mirror UPS — run all steps after any code change)
-- Version source of truth: `version.txt` (packaging reads it).
-- (Scaffold pending — will mirror UPS: `dotnet clean -c Release` → `dotnet build -c Release` → package script.)
+## Build / release workflow
+- Lives in `CLAUDE.md` (build round, beta, release, house rules). Version source of truth: `version.txt`.
 
 ## Core Design (from the approved spec)
 - **Three flows:** Find (yt-dlp search) → Watch (WebView2 embed) → Download (yt-dlp+ffmpeg → EML folder).
@@ -38,7 +37,7 @@
 ## User Preferences (shared with UPS — general working style)
 - [Commit co-author format](feedback_commit_coauthor.md) — `Co-Authored-By: Claude`, no model/email.
 - [No self-author in own repos](feedback_no_self_author.md).
-- [Dev workflow: implement, package, stand by](feedback_dev_workflow.md).
+- [Dev workflow: implement, package, stand by, commit at milestone](feedback_dev_workflow.md).
 - [README must be terse](feedback_readme_terse.md) — What's New = short bullets, detail in CHANGELOG.
 - [Ponytail scope + validation](feedback_ponytail_scope.md).
 - [Verify CLI flags against the actual binary](feedback_verify_cli_flags.md) — run `--help` against the installed yt-dlp/ffmpeg, never trust memory.
@@ -56,7 +55,7 @@
   - Repo folder `C:\Projects\UniPSound\FullVid`, C# namespace `FullVid`, assembly/DLL `FullVid.dll` (extension.yaml `Module: FullVid.dll`), class names (FullVidSettingsView etc.)
   - `extension.yaml` **Id: FullVid.087df234-b55b-4824-a7a2-3adac1aec1ec** and installer `AddonId` — the GUID string is the addon identity; changing it makes existing installs a different addon (no upgrade path).
   - `DialogHelper.PluginPropertyKey = "FullVidPlugin"`, pack URIs `pack://application:,,,/FullVid;component/...` (tied to assembly name).
-  - `Constants.ExtensionFolderName = "FullVid"` + `LogFileName = "FullVid.log"` — these are the user-data folder + log path; renaming orphans existing user data.
+  - `Constants.ExtensionFolderName = "FullVid"` + `LogFileName` (now `"FullReel.log"`) — the user-data folder must never be renamed; that orphans existing user data.
 - **Rule:** rebrand = display strings + docs + extension.yaml Name/Description only. Keep every code/data identifier as "FullVid". When editing, change quoted user-facing captions, NOT namespaces/Id/Module/pack-URIs/Constants.
 
 ## WebView2 (HwndHost) alt-tab keyboard death — by-design, and the ONLY fix (researched, WebView2Feedback #4626/#185)

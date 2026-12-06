@@ -1,24 +1,27 @@
 ---
-name: Development workflow — implement, package, stand by
-description: User's preferred cycle for in-progress fixes in UniPlaySong
+name: Development workflow — implement, package, stand by, commit at the milestone
+description: Owner's cycle for FullReel changes (mirrors UniPlaySong, 2026-11-26); commits happen at the "it works" milestone without being asked
 type: feedback
-originSessionId: 2c5c395c-98f8-4f10-8008-6720bc0a1396
 ---
-Default cycle for code changes in UniPlaySong: **implement → AUTOMATICALLY run `dotnet clean -c Release && dotnet build -c Release && scripts/package_extension.ps1` → stand by for test feedback**.
+Default cycle: **implement → run the 4-step build round without asking (`dotnet clean -c Release` →
+`dotnet build -c Release` → `dotnet test tests/FullVid.Tests.csproj -c Release` → `scripts/package_extension.ps1`)
+→ stand by for the owner's Playnite test → commit at the milestone.**
 
-**Why:** User tests in Playnite before deciding whether the fix actually worked. Committing prematurely burns tokens on commit messages, changelog entries, and push ceremony that may need to be undone if the fix is wrong. Only commit when the user explicitly asks ("commit this", "push to dev", etc.).
+**Commit rule (owner, 2026-11-26, set on UPS and carried here):**
+1. **Owner says a change works → commit it immediately, unasked,** with its docs in the same commit: CHANGELOG
+   bullet, manifest line in the in-progress version entry on `dev`, README if user-visible.
+2. **Before starting an unrelated change, commit the built-but-untested one on its own,** so two changes never
+   share a commit. If testing then finds a problem, the fix is a follow-up commit.
+3. **Still owner-gated, every time:** push, beta, and anything that reaches `main` (main is Playnite's live
+   manifest feed). Commits are local until a push, so committing early costs nothing.
+4. **Releases:** the owner's approval of the version's manifest entry authorises the whole release (CLAUDE.md
+   "Release"), publish included. Only `ReleaseDate` may change without a new approval. Betas stay manual.
 
-**How to apply (REINFORCED 2026-04-25 — repeatedly missed previously):**
+**Why:** waiting to be asked made the owner say "commit and update docs" after every confirmed fix, and let
+unrelated changes pile up uncommitted in one working tree. (This replaced the older "only commit when asked" rule.)
 
-1. **After ANY code change, immediately and AUTOMATICALLY run all 3 build steps without asking, without waiting for the user to say "clean, rebuild, package".** This is the project's default expectation per CLAUDE.md and MEMORY.md. The user has had to remind multiple times — stop forgetting.
-2. Do NOT write CHANGELOG entries, beta release notes, or commit messages proactively.
-3. One concise status message summarizing what was changed and that the package is ready.
-4. Wait for tester feedback before advancing.
-5. If asked to commit, do commit + CHANGELOG in a single round.
-6. Multi-step plans should still be laid out for user approval, but intermediate steps don't need their own commits.
-
-**Anti-patterns to avoid:**
-- "Build: 0 errors. Want me to clean+package and commit, or test on your end first?" ← WRONG. Just run all 3 steps and report the .pext path.
-- "Should I run the build now?" ← WRONG. Run it.
-- Treating verification-build as the final step ← WRONG. After verifying a fix compiles, IMMEDIATELY run clean+build+package.
-- **`rm -rf src/bin src/obj && dotnet build -c Release` ← WRONG (reinforced 2026-05-27).** Even though this works mechanically, the user explicitly wants the canonical 3-step sequence: `dotnet clean -c Release` → `dotnet build -c Release` → `powershell -ExecutionPolicy Bypass -File scripts/package_extension.ps1`. Use `dotnet clean` for cleaning. The unlocked-pext procedure is the ONLY context where `rm -rf src/bin src/obj` is documented as appropriate (to defeat incremental-build const-bool stale caching), and even there a plain `dotnet clean` then `dotnet build` works fine for the locked direction. Default to `dotnet clean` always.
+**Anti-patterns:**
+- "Build: 0 errors. Want me to package, or test on your end first?" ← WRONG. Run the full round and report.
+- Waiting for "commit this" after the owner already said it works ← WRONG. Commit.
+- Pushing or cutting a beta because a commit was made ← WRONG. Owner-gated.
+- `rm -rf src/bin src/obj && dotnet build` ← WRONG. Use `dotnet clean -c Release`.
