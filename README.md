@@ -24,6 +24,10 @@ Built with the help of Claude Code and Cursor IDE
 
 ### Added
 - **Resume where you left off.** Reopening a video picks up where you closed it.
+- **FullReel in the Fullscreen game menu**, right below Play.
+
+### Changed
+- **Settings reorganised** into groups on a side rail, matching UniPlaySong.
 
 ---
 

@@ -6,6 +6,8 @@ Packages:
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.2/FullReel-1_0_2.pext'
     Changelog:
       - '[New Feature] Videos resume where you left off, with a Resume tag on them in search results.'
+      - '[New Feature] FullReel entry below Play in the Fullscreen game menu.'
+      - '[Improved] Settings reorganised into groups on a side rail, styled to match UniPlaySong.'
   - Version: 1.0.1
     RequiredApiVersion: 6.16.0
     ReleaseDate: 2026-08-26
