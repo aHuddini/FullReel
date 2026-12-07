@@ -23,7 +23,9 @@ namespace FullVid.Dialogs
         NavigateUp,
         NavigateDown,
         PrevCategory,  // LB / Q — switch to the previous search category
-        NextCategory   // RB / E — switch to the next search category
+        NextCategory,  // RB / E — switch to the next search category
+        FocusResults,  // D-pad / arrow Left — back to the results column
+        FocusRecent    // D-pad / arrow Right — into the recently-watched sidebar
     }
 
     // Controller-navigable list of YouTube search results. A = watch, Y = download,
@@ -49,8 +51,12 @@ namespace FullVid.Dialogs
         private readonly Action<VideoResult> _onDownload;
         private readonly Action _onClose;
         private readonly Action<int> _onCategoryChanged;
-        // Saved watch position per video id, for the card's "Resume" badge. Null = feature off.
-        private readonly Func<string, double?> _resumeAt;
+        // Card tag per video id ("Resume 3:42" / "Watched" / null). Null = no tags.
+        private readonly Func<string, string> _tagFor;
+        // Recently watched for this game, in the right-hand sidebar. Empty = sidebar hidden.
+        private readonly ObservableCollection<ResultRow> _recentRows = new ObservableCollection<ResultRow>();
+        // True while the sidebar is the active column: A/Y/D-pad act on it.
+        private bool _inRecent;
         private readonly System.Collections.Generic.IReadOnlyList<Models.VideoCategory> _categories;
         private int _categoryIndex;
         private readonly ObservableCollection<ResultRow> _rows = new ObservableCollection<ResultRow>();
@@ -77,6 +83,10 @@ namespace FullVid.Dialogs
                 return DialogAction.PrevCategory;
             if (button == ControllerInput.RightShoulder)
                 return DialogAction.NextCategory;
+            if (button == ControllerInput.DPadLeft)
+                return DialogAction.FocusResults;
+            if (button == ControllerInput.DPadRight)
+                return DialogAction.FocusRecent;
 
             return DialogAction.None;
         }
@@ -88,7 +98,8 @@ namespace FullVid.Dialogs
             Action<VideoResult> onDownload,
             Action onClose,
             Action<int> onCategoryChanged,
-            Func<string, double?> resumeAt = null)
+            Func<string, string> tagFor = null,
+            IEnumerable<VideoResult> recent = null)
         {
             InitializeComponent();
 
@@ -98,7 +109,7 @@ namespace FullVid.Dialogs
             _onDownload = onDownload;
             _onClose = onClose;
             _onCategoryChanged = onCategoryChanged;
-            _resumeAt = resumeAt;
+            _tagFor = tagFor;
 
             // Read the confirm/cancel swap once, up front. Read-only SDK property; default
             // to un-swapped on any failure so A always confirms in the worst case.
@@ -110,6 +121,17 @@ namespace FullVid.Dialogs
             // Opens empty in a "Searching…" state; the caller pushes results via SetResults
             // once its background search completes — the window never blocks on the search.
             ResultsListBox.ItemsSource = _rows;
+
+            foreach (var r in recent ?? Enumerable.Empty<VideoResult>())
+                _recentRows.Add(new ResultRow(r, _tagFor?.Invoke(r.Id)));
+            RecentListBox.ItemsSource = _recentRows;
+            if (_recentRows.Count == 0)
+            {
+                RecentPanel.Visibility = Visibility.Collapsed;
+                RecentHintSep.Text = RecentHintKey.Text = RecentHintLabel.Text = string.Empty;
+            }
+            else RecentListBox.SelectedIndex = 0;
+            MarkActiveColumn();
 
             Loaded += OnDialogLoaded;
             Unloaded += OnDialogUnloaded;
@@ -171,14 +193,14 @@ namespace FullVid.Dialogs
 
             _rows.Clear();
             foreach (var r in results ?? Enumerable.Empty<VideoResult>())
-                _rows.Add(new ResultRow(r, _resumeAt?.Invoke(r.Id)));
+                _rows.Add(new ResultRow(r, _tagFor?.Invoke(r.Id)));
 
             if (_rows.Count > 0)
             {
                 StatusCard.Visibility = Visibility.Collapsed;
                 ResultsListBox.SelectedIndex = 0;
                 ResultsListBox.ScrollIntoView(ResultsListBox.SelectedItem);
-                ResultsListBox.Focus();
+                if (!_inRecent) ResultsListBox.Focus(); // don't yank the user out of the sidebar
             }
             else
             {
@@ -227,12 +249,14 @@ namespace FullVid.Dialogs
             DialogAction action;
             switch (e.Key)
             {
-                case System.Windows.Input.Key.Enter: action = _rows.Count > 0 ? DialogAction.Watch : DialogAction.None; break;
+                case System.Windows.Input.Key.Enter: action = ActiveRows.Count > 0 ? DialogAction.Watch : DialogAction.None; break;
                 case System.Windows.Input.Key.Escape:
                 case System.Windows.Input.Key.Back: action = DialogAction.Close; break;
                 case System.Windows.Input.Key.Up: action = DialogAction.NavigateUp; break;
                 case System.Windows.Input.Key.Down: action = DialogAction.NavigateDown; break;
-                case System.Windows.Input.Key.D: action = _rows.Count > 0 ? DialogAction.Download : DialogAction.None; break;
+                case System.Windows.Input.Key.D: action = ActiveRows.Count > 0 ? DialogAction.Download : DialogAction.None; break;
+                case System.Windows.Input.Key.Left: action = DialogAction.FocusResults; break;
+                case System.Windows.Input.Key.Right: action = DialogAction.FocusRecent; break;
                 case System.Windows.Input.Key.Q: action = DialogAction.PrevCategory; break;
                 case System.Windows.Input.Key.E: action = DialogAction.NextCategory; break;
                 default: return;
@@ -256,7 +280,7 @@ namespace FullVid.Dialogs
         {
             try
             {
-                var action = Decide(button, ResultsListBox.SelectedIndex, _rows.Count, _swapAB);
+                var action = Decide(button, ActiveList.SelectedIndex, ActiveRows.Count, _swapAB);
                 DispatchAction(action, keyboard: false);
             }
             catch (Exception ex)
@@ -301,6 +325,12 @@ namespace FullVid.Dialogs
                 case DialogAction.NextCategory:
                     SwitchCategory(_categoryIndex + 1);
                     break;
+                case DialogAction.FocusResults:
+                    SetColumn(recent: false);
+                    break;
+                case DialogAction.FocusRecent:
+                    if (_recentRows.Count > 0) SetColumn(recent: true);
+                    break;
             }
         }
 
@@ -335,20 +365,39 @@ namespace FullVid.Dialogs
             timer.Start();
         }
 
+        private ListBox ActiveList => _inRecent ? RecentListBox : ResultsListBox;
+        private ObservableCollection<ResultRow> ActiveRows => _inRecent ? _recentRows : _rows;
+
+        private void SetColumn(bool recent)
+        {
+            _inRecent = recent;
+            MarkActiveColumn();
+            if (ActiveList.SelectedIndex < 0 && ActiveRows.Count > 0) ActiveList.SelectedIndex = 0;
+            ActiveList.Focus();
+        }
+
+        // Only the active column shows the strong highlight, so A's target is never ambiguous.
+        private void MarkActiveColumn()
+        {
+            ResultsListBox.Tag = _inRecent ? "inactive" : null;
+            RecentListBox.Tag = _inRecent ? null : "inactive";
+        }
+
         private void InvokeWithSelected(Action<VideoResult> callback)
         {
-            var row = ResultsListBox.SelectedItem as ResultRow;
+            var row = ActiveList.SelectedItem as ResultRow;
             if (row?.Source != null)
                 callback?.Invoke(row.Source);
         }
 
         private void Navigate(int offset)
         {
-            if (_rows.Count == 0) return;
-            var next = Math.Max(0, Math.Min(_rows.Count - 1, ResultsListBox.SelectedIndex + offset));
-            ResultsListBox.SelectedIndex = next;
-            ResultsListBox.ScrollIntoView(ResultsListBox.SelectedItem);
-            ResultsListBox.Focus();
+            var list = ActiveList;
+            var count = ActiveRows.Count;
+            if (count == 0) return;
+            list.SelectedIndex = Math.Max(0, Math.Min(count - 1, list.SelectedIndex + offset));
+            list.ScrollIntoView(list.SelectedItem);
+            list.Focus();
         }
 
         // View-model wrapper so the XAML DataTemplate binds display-ready values.
@@ -356,16 +405,17 @@ namespace FullVid.Dialogs
         {
             public VideoResult Source { get; }
             public string Title => Source.Title;
-            public string Duration => FormatDuration(Source.Duration);
+            public string Duration => VideoResult.FormatDuration(Source.Duration);
             public string SubLine => BuildSubLine(Source);
             public BitmapImage Thumbnail { get; }
-            public string ResumeLabel { get; }
-            public Visibility ResumeVisibility => ResumeLabel == null ? Visibility.Collapsed : Visibility.Visible;
+            // "Resume 3:42" / "Watched" / null.
+            public string Tag { get; }
+            public Visibility TagVisibility => Tag == null ? Visibility.Collapsed : Visibility.Visible;
 
-            public ResultRow(VideoResult source, double? resumeAt)
+            public ResultRow(VideoResult source, string tag)
             {
                 Source = source;
-                if (resumeAt.HasValue) ResumeLabel = "Resume " + FormatDuration(TimeSpan.FromSeconds(resumeAt.Value));
+                Tag = tag;
                 Thumbnail = LoadThumbnail(source.ThumbnailUrl);
             }
 
@@ -389,14 +439,6 @@ namespace FullVid.Dialogs
                     Logger.Debug(ex, "Failed to load thumbnail: " + url);
                     return null;
                 }
-            }
-
-            private static string FormatDuration(TimeSpan d)
-            {
-                if (d <= TimeSpan.Zero) return "";
-                return d.TotalHours >= 1
-                    ? string.Format("{0}:{1:D2}:{2:D2}", (int)d.TotalHours, d.Minutes, d.Seconds)
-                    : string.Format("{0}:{1:D2}", (int)d.TotalMinutes, d.Seconds);
             }
 
             private static string BuildSubLine(VideoResult r)

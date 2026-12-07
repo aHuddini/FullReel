@@ -41,6 +41,14 @@ namespace FullVid.Tests
             Assert.That(VideoResultsDialog.Decide(ControllerInput.RightShoulder, 0, 3, false), Is.EqualTo(DialogAction.NextCategory));
 
         [Test]
+        public void DPadRight_ReturnsFocusRecent() =>
+            Assert.That(VideoResultsDialog.Decide(ControllerInput.DPadRight, 0, 3, false), Is.EqualTo(DialogAction.FocusRecent));
+
+        [Test]
+        public void DPadLeft_ReturnsFocusResults() =>
+            Assert.That(VideoResultsDialog.Decide(ControllerInput.DPadLeft, 0, 3, false), Is.EqualTo(DialogAction.FocusResults));
+
+        [Test]
         public void UnmappedButton_ReturnsNone() =>
             Assert.That(VideoResultsDialog.Decide(ControllerInput.Start, 0, 3, false), Is.EqualTo(DialogAction.None));
 

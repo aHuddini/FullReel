@@ -50,10 +50,11 @@ namespace FullVid.Dialogs
         private readonly Action<VideoResult> _onDownload;
         private readonly bool _swapAB;
 
-        // Null when resume is off. The page reports "pos:<seconds>:<duration>" about once a second
-        // once the video is playing; the last report is saved on close. Nothing reported (closed
-        // before playback started) leaves the saved spot untouched.
-        private readonly Services.ResumeStore _resume;
+        // Where playback starts (0 = beginning). The page reports "pos:<seconds>:<duration>" about
+        // once a second once the video is playing; the last report goes to _onStopped on close.
+        // Nothing reported (closed before playback started) means no call, so nothing is recorded.
+        private readonly double _startAt;
+        private readonly Action<double, double> _onStopped;
         private double? _lastPos;
         private double _lastDur;
 
@@ -103,7 +104,8 @@ namespace FullVid.Dialogs
             FullVidSettings settings,
             UniPlaySongBridge bridge,
             Action<VideoResult> onDownload = null,
-            Services.ResumeStore resume = null)
+            double startAt = 0,
+            Action<double, double> onStopped = null)
         {
             InitializeComponent();
 
@@ -112,7 +114,8 @@ namespace FullVid.Dialogs
             _settings = settings;
             _bridge = bridge;
             _onDownload = onDownload;
-            _resume = resume;
+            _startAt = startAt;
+            _onStopped = onStopped;
 
             // Default to un-swapped on any failure so A always confirms in the worst case.
             try { _swapAB = api?.ApplicationSettings?.Fullscreen?.SwapConfirmCancelButtons ?? false; }
@@ -251,9 +254,8 @@ namespace FullVid.Dialogs
                 return;
 
             var style = _settings?.PlayerBarStyle ?? PlayerBarStyle.MinimalGlass;
-            var startAt = (int)(_resume?.Get(_video?.Id) ?? 0);
             var html = PlayerPage.BuildPlayerHtml(_video?.Id ?? string.Empty, _video?.Title ?? string.Empty,
-                style, _frosted, _settings?.KeepBarOverBlack != false, startAt);
+                style, _frosted, _settings?.KeepBarOverBlack != false, (int)_startAt);
             var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(html));
             var env = Web.CoreWebView2.Environment;
             e.Response = env.CreateWebResourceResponse(stream, 200, "OK", "Content-Type: text/html; charset=utf-8");
@@ -333,8 +335,11 @@ namespace FullVid.Dialogs
                 _upsPaused = false;
             }
 
-            if (_resume != null && _lastPos.HasValue)
-                _resume.Record(_video?.Id, _lastPos.Value, _lastDur);
+            if (_lastPos.HasValue)
+            {
+                try { _onStopped?.Invoke(_lastPos.Value, _lastDur); }
+                catch (Exception ex) { Logger.Error(ex, "Recording watch history failed"); }
+            }
 
             // Dispose WebView2 or its msedgewebview2.exe host lingers until GC. Unhook the
             // nav handler first; Dispose can throw if the core never initialized — swallow it.

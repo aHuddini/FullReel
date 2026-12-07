@@ -22,7 +22,9 @@ namespace FullVid
         private FileLogger _fileLogger;
         private ControllerEventRouter _controllerRouter;
         private readonly FullVidSettingsViewModel _settingsViewModel;
-        private readonly ResumeStore _resume;
+        private readonly WatchHistory _history;
+        // Most recent videos shown in the results sidebar for the game.
+        private const int RecentInSidebar = 20;
 
         // Must equal the GUID in extension.yaml's Id (FullVid.087df234-...) — Playnite keys the
         // add-on's settings/registration off GenericPlugin.Id, so a mismatch hides the settings page.
@@ -68,7 +70,7 @@ namespace FullVid
             // users and making the "Enable debug logging" checkbox a no-op.
             _fileLogger.IsDebugEnabled = () => _settingsViewModel?.Settings?.EnableDebugLogging == true;
             _controllerRouter = new ControllerEventRouter(_fileLogger);
-            _resume = new ResumeStore(System.IO.Path.Combine(GetPluginUserDataPath(), Constants.ResumeFileName));
+            _history = new WatchHistory(System.IO.Path.Combine(GetPluginUserDataPath(), Constants.HistoryFileName));
 
             if (IsFullscreen)
                 FullscreenGameMenuEntry.Attach(FindVideos, () => _settingsViewModel.Settings.ShowInFullscreenGameMenu, _fileLogger);
@@ -224,7 +226,8 @@ namespace FullVid
                 },
                 onClose: () => window?.Close(),
                 onCategoryChanged: runSearch,
-                resumeAt: settings.ResumeWhereLeftOff ? _resume.Get : (Func<string, double?>)null);
+                tagFor: id => _history.TagFor(id, settings.ResumeWhereLeftOff),
+                recent: _history.ForGame(game.Id, RecentInSidebar).Select(e => e.ToResult()));
 
             window = DialogHelper.CreateFullscreenDialog(_api, dialog, "FullReel", 900, 640, IsFullscreen);
             DialogHelper.AddFocusReturnHandler(window, _api, "FindVideos");
@@ -256,7 +259,8 @@ namespace FullVid
                     window?.Close();
                     DownloadVideo(game, v);
                 },
-                resume: settings.ResumeWhereLeftOff ? _resume : null);
+                startAt: settings.ResumeWhereLeftOff ? _history.ResumeAt(video.Id) ?? 0 : 0,
+                onStopped: (pos, dur) => _history.Record(game.Id, video, pos, dur, keepSpot: settings.ResumeWhereLeftOff));
 
             // Borderless (no Playnite title bar) — the player draws its own glass top/bottom bars
             // in-page, so window chrome would just be a mismatched duplicate strip. 1280x720 =

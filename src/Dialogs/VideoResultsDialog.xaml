@@ -25,12 +25,31 @@
                         <Setter Property="BorderBrush" Value="#1976D2"/>
                         <Setter Property="BorderThickness" Value="3"/>
                     </Trigger>
+                    <!-- The column you're not in keeps its place, dimmed, so A's target is never ambiguous. -->
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="inactive"/>
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="#332196F3"/>
+                        <Setter Property="BorderBrush" Value="#552196F3"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                    </MultiDataTrigger>
                 </Style.Triggers>
+            </Style>
+
+            <Style x:Key="RecentCardStyle" TargetType="ListBoxItem" BasedOn="{StaticResource ResultCardStyle}">
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Padding" Value="6"/>
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/> <!-- Recently watched (collapsed when empty) -->
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>  <!-- Title -->
             <RowDefinition Height="Auto"/>  <!-- Controller hint -->
@@ -39,7 +58,7 @@
         </Grid.RowDefinitions>
 
         <!-- Branded header: FullReel logo icon + wordmark. -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal"
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Center" Margin="0,0,0,12">
             <Image Source="pack://application:,,,/FullVid;component/Images/FullReelIcon.png"
                    Width="40" Height="40" Margin="0,0,10,0"
@@ -54,7 +73,7 @@
         </StackPanel>
 
         <!-- Frosted-glass hint strip: translucent panel, accent keys, top highlight line. -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="1" Grid.ColumnSpan="2"
                 Background="#B0141414"
                 BorderBrush="#33FFFFFF"
                 BorderThickness="0,1,0,1"
@@ -72,13 +91,15 @@
                 <Run Text="D-Pad / Arrows" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Navigate" Foreground="#F5F5F5"/>
                 <Run Text="   •   " Foreground="#66FFFFFF"/>
                 <Run Text="LB / RB · Q / E" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Category" Foreground="#F5F5F5"/>
+                <Run x:Name="RecentHintSep" Text="   •   " Foreground="#66FFFFFF"/>
+                <Run x:Name="RecentHintKey" Text="◄ ►" Foreground="#B39DDB" FontWeight="Bold"/><Run x:Name="RecentHintLabel" Text=" Recent" Foreground="#F5F5F5"/>
                 <Run Text="   •   " Foreground="#66FFFFFF"/>
                 <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Close" Foreground="#F5F5F5"/>
             </TextBlock>
         </Border>
 
         <!-- Category tabs (mouse-clickable; LB/RB and Q/E cycle). Populated + styled in code-behind. -->
-        <StackPanel Grid.Row="2" Name="CategoryTabs" Orientation="Horizontal"
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Name="CategoryTabs" Orientation="Horizontal"
                     HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
         <!-- Status card: shown while searching or when a search yields nothing/errors. A frosted
@@ -139,15 +160,15 @@
                                            FontSize="12"
                                            FontWeight="SemiBold"/>
                             </Border>
-                            <!-- Shown when the video was closed part-way; it reopens there. -->
+                            <!-- "Resume 3:42" when closed part-way (it reopens there), "Watched" when finished. -->
                             <Border HorizontalAlignment="Left"
                                     VerticalAlignment="Bottom"
-                                    Visibility="{Binding ResumeVisibility}"
+                                    Visibility="{Binding TagVisibility}"
                                     Background="#E61E7391"
                                     CornerRadius="3"
                                     Padding="5,1"
                                     Margin="4,0,0,4">
-                                <TextBlock Text="{Binding ResumeLabel}"
+                                <TextBlock Text="{Binding Tag}"
                                            Foreground="White"
                                            FontSize="12"
                                            FontWeight="SemiBold"/>
@@ -173,5 +194,61 @@
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
+
+        <!-- Recently watched for this game: D-pad Right enters, Left returns. Hidden when empty. -->
+        <Border Grid.Row="3" Grid.Column="1"
+                Name="RecentPanel"
+                Width="260"
+                Margin="12,0,0,0"
+                Background="#B0141414"
+                BorderBrush="#33FFFFFF"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Recently watched"
+                           Foreground="#B39DDB"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           Margin="6,2,0,6"/>
+                <ListBox Name="RecentListBox"
+                         ItemContainerStyle="{StaticResource RecentCardStyle}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         KeyboardNavigation.DirectionalNavigation="None">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Width="96" Height="54" Margin="0,0,8,0">
+                                    <Border Background="#1A1A1A" CornerRadius="3"/>
+                                    <Image Source="{Binding Thumbnail}"
+                                           Stretch="UniformToFill"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}"
+                                               Foreground="White"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               MaxHeight="34"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Tag}"
+                                               Visibility="{Binding TagVisibility}"
+                                               Foreground="#7FD4F0"
+                                               FontSize="11.5"
+                                               Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
     </Grid>
 </UserControl>
