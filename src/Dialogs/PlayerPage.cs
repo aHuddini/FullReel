@@ -41,7 +41,7 @@ namespace FullVid.Dialogs
         // Builds the hosted player page. In every glass style the controls-hint legend is an
         // in-page overlay with backdrop-filter — Chromium blurs the live video on the GPU, no WPF.
         // GradientFade adds extra bottom padding on the top bar so the gradient has room to fade.
-        internal static string BuildPlayerHtml(string videoId, string title, PlayerBarStyle style, bool frostedBar, bool keepBarOverBlack)
+        internal static string BuildPlayerHtml(string videoId, string title, PlayerBarStyle style, bool frostedBar, bool keepBarOverBlack, int startSeconds = 0)
         {
             var safeId = System.Text.RegularExpressions.Regex.Replace(videoId ?? string.Empty, "[^A-Za-z0-9_-]", "");
 
@@ -164,7 +164,7 @@ namespace FullVid.Dialogs
                 // embed biases toward 'auto', so 60fps only plays if the video has it + net allows.
                 // cc_load_policy:0 = don't force captions on; iv_load_policy:3 = hide annotations.
                 "    playerVars:{autoplay:1,controls:0,modestbranding:1,rel:0,playsinline:1,vq:'hd1080'," +
-                "cc_load_policy:0,iv_load_policy:3}," +
+                "cc_load_policy:0,iv_load_policy:3" + (startSeconds > 0 ? ",start:" + startSeconds : "") + "}," +
                 "    events:{" +
                 // Tell C# the YT player object is live. Until this fires, transport scripts
                 // (if(window.player){...}) silently no-op, so early controller/key presses vanish —
@@ -243,6 +243,12 @@ namespace FullVid.Dialogs
                 "var d=player.getDuration()||0,c=player.getCurrentTime()||0;" +
                 "var cu=document.getElementById('cur');if(cu)cu.textContent=_fmt(c);" +
                 "var to=document.getElementById('tot');if(to&&d>0)to.textContent=_fmt(d);},500);" +
+                // Resume position for C#, saved on close. Only once playing, paused or ended:
+                // before that getCurrentTime() is 0 and would wipe the saved spot.
+                "var _lastPos=-1;setInterval(function(){if(!window.player||!player.getPlayerState)return;" +
+                "var st=player.getPlayerState();if(st!==0&&st!==1&&st!==2)return;" +
+                "var c=player.getCurrentTime()||0;if(c===_lastPos)return;_lastPos=c;" +
+                "try{chrome.webview.postMessage('pos:'+c+':'+(player.getDuration()||0));}catch(e){}},1000);" +
                 // Capture keys at the document (capture phase) BEFORE the YouTube iframe sees them,
                 // and forward to C# via postMessage. WPF PreviewKeyDown misses keys once focus is
                 // inside the WebView2 HWND, so this is the reliable path — it also stops YouTube's

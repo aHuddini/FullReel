@@ -22,6 +22,7 @@ namespace FullVid
         private FileLogger _fileLogger;
         private ControllerEventRouter _controllerRouter;
         private readonly FullVidSettingsViewModel _settingsViewModel;
+        private readonly ResumeStore _resume;
 
         // Must equal the GUID in extension.yaml's Id (FullVid.087df234-...) — Playnite keys the
         // add-on's settings/registration off GenericPlugin.Id, so a mismatch hides the settings page.
@@ -67,6 +68,7 @@ namespace FullVid
             // users and making the "Enable debug logging" checkbox a no-op.
             _fileLogger.IsDebugEnabled = () => _settingsViewModel?.Settings?.EnableDebugLogging == true;
             _controllerRouter = new ControllerEventRouter(_fileLogger);
+            _resume = new ResumeStore(System.IO.Path.Combine(GetPluginUserDataPath(), Constants.ResumeFileName));
 
             if (IsFullscreen)
                 FullscreenGameMenuEntry.Attach(FindVideos, () => _settingsViewModel.Settings.ShowInFullscreenGameMenu, _fileLogger);
@@ -221,7 +223,8 @@ namespace FullVid
                     if (upsPaused) bridge.Resume(); // download done — session over
                 },
                 onClose: () => window?.Close(),
-                onCategoryChanged: runSearch);
+                onCategoryChanged: runSearch,
+                resumeAt: settings.ResumeWhereLeftOff ? _resume.Get : (Func<string, double?>)null);
 
             window = DialogHelper.CreateFullscreenDialog(_api, dialog, "FullReel", 900, 640, IsFullscreen);
             DialogHelper.AddFocusReturnHandler(window, _api, "FindVideos");
@@ -252,7 +255,8 @@ namespace FullVid
                 {
                     window?.Close();
                     DownloadVideo(game, v);
-                });
+                },
+                resume: settings.ResumeWhereLeftOff ? _resume : null);
 
             // Borderless (no Playnite title bar) — the player draws its own glass top/bottom bars
             // in-page, so window chrome would just be a mismatched duplicate strip. 1280x720 =

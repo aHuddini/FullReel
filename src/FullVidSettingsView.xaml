@@ -226,6 +226,10 @@
                                       IsEnabled="{Binding Settings.ForceHdPlayback}" Style="{StaticResource FvToggleChild}"
                                       ToolTip="A lighter default that still looks sharp on 1080p screens."/>
                             <TextBlock Text="Caps HD playback at 1080p instead of 1440p or 4K." Style="{StaticResource FvHint}" Margin="56,1,0,12"/>
+                            <CheckBox Content="Resume where you left off"
+                                      IsChecked="{Binding Settings.ResumeWhereLeftOff}" Margin="0,12,0,0"
+                                      ToolTip="Kept for the 200 most recently watched videos. A video watched to the end starts over next time."/>
+                            <TextBlock Text="Reopening a video picks up where you closed it." Style="{StaticResource FvHint}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

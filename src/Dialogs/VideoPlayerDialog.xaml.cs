@@ -50,6 +50,13 @@ namespace FullVid.Dialogs
         private readonly Action<VideoResult> _onDownload;
         private readonly bool _swapAB;
 
+        // Null when resume is off. The page reports "pos:<seconds>:<duration>" about once a second
+        // once the video is playing; the last report is saved on close. Nothing reported (closed
+        // before playback started) leaves the saved spot untouched.
+        private readonly Services.ResumeStore _resume;
+        private double? _lastPos;
+        private double _lastDur;
+
         // Guard so we only Resume() UPS if we actually Paused() it (setting was on).
         private bool _upsPaused;
         private bool _webReady;
@@ -95,7 +102,8 @@ namespace FullVid.Dialogs
             VideoResult video,
             FullVidSettings settings,
             UniPlaySongBridge bridge,
-            Action<VideoResult> onDownload = null)
+            Action<VideoResult> onDownload = null,
+            Services.ResumeStore resume = null)
         {
             InitializeComponent();
 
@@ -104,6 +112,7 @@ namespace FullVid.Dialogs
             _settings = settings;
             _bridge = bridge;
             _onDownload = onDownload;
+            _resume = resume;
 
             // Default to un-swapped on any failure so A always confirms in the worst case.
             try { _swapAB = api?.ApplicationSettings?.Fullscreen?.SwapConfirmCancelButtons ?? false; }
@@ -242,8 +251,9 @@ namespace FullVid.Dialogs
                 return;
 
             var style = _settings?.PlayerBarStyle ?? PlayerBarStyle.MinimalGlass;
+            var startAt = (int)(_resume?.Get(_video?.Id) ?? 0);
             var html = PlayerPage.BuildPlayerHtml(_video?.Id ?? string.Empty, _video?.Title ?? string.Empty,
-                style, _frosted, _settings?.KeepBarOverBlack != false);
+                style, _frosted, _settings?.KeepBarOverBlack != false, startAt);
             var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(html));
             var env = Web.CoreWebView2.Environment;
             e.Response = env.CreateWebResourceResponse(stream, 200, "OK", "Content-Type: text/html; charset=utf-8");
@@ -323,6 +333,9 @@ namespace FullVid.Dialogs
                 _upsPaused = false;
             }
 
+            if (_resume != null && _lastPos.HasValue)
+                _resume.Record(_video?.Id, _lastPos.Value, _lastDur);
+
             // Dispose WebView2 or its msedgewebview2.exe host lingers until GC. Unhook the
             // nav handler first; Dispose can throw if the core never initialized — swallow it.
             try
@@ -375,6 +388,18 @@ namespace FullVid.Dialogs
                         var pending = _pendingAction.Value;
                         _pendingAction = null;
                         DispatchAction(pending);
+                    }
+                    return;
+                }
+                if (msg != null && msg.StartsWith("pos:"))
+                {
+                    var p = msg.Split(':');
+                    if (p.Length == 3
+                        && double.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pos)
+                        && double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dur))
+                    {
+                        _lastPos = pos;
+                        _lastDur = dur;
                     }
                     return;
                 }

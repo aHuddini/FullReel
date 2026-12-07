@@ -20,30 +20,10 @@ Built with the help of Claude Code and Cursor IDE
 
 ---
 
-## What''s New - v1.0.1
-
-### Fixed
-- **Downloads now respect the quality you picked.** Saved trailers always came back at 720p regardless of the setting. **Best** means best again, and everything up to 4K is reachable. Also fixed downloads that could end up silent (no audio track) or leave a partial fragment file behind.
+## What's New - v1.0.2
 
 ### Added
-- **2160p (4K) and 1440p** download options.
-- **Downloads report what they actually fetched** - the quality requested, the format picked, and every resolution YouTube offered - so a low-quality result tells you whether it was YouTube''s ceiling or FullReel''s choice. When YouTube offers nothing above 720p, FullReel retries once against a client that exposes the higher formats.
-
-### Changed
-- **UniPlaySong pausing can be limited to the player**, so browsing search results no longer pauses your music.
-
----
-## What's New - v1.0.1
-
-### Fixed
-- **Downloads now respect the quality you picked.** Saved trailers always came back at 720p regardless of the setting. **Best** means best again, and everything up to 4K is reachable. Also fixed downloads that could end up silent (no audio track) or leave a partial fragment file behind.
-
-### Added
-- **2160p (4K) and 1440p** download options.
-- **Downloads report what they actually fetched** - the quality requested, the format picked, and every resolution YouTube offered - so a low-quality result tells you whether it was YouTube's ceiling or FullReel's choice. When YouTube offers nothing above 720p, FullReel retries once against a client that exposes the higher formats.
-
-### Changed
-- **UniPlaySong pausing can be limited to the player**, so browsing search results no longer pauses your music.
+- **Resume where you left off.** Reopening a video picks up where you closed it.
 
 ---
 

@@ -82,6 +82,10 @@ namespace FullVid
         private bool prefer1080pFirst = false;
         public bool Prefer1080pFirst { get => prefer1080pFirst; set { prefer1080pFirst = value; OnPropertyChanged(); } }
 
+        // Reopening a video starts where it was closed; off = always from the start, nothing saved.
+        private bool resumeWhereLeftOff = true;
+        public bool ResumeWhereLeftOff { get => resumeWhereLeftOff; set { resumeWhereLeftOff = value; OnPropertyChanged(); } }
+
         // Keep the controls bar visible over solid-black video frames (fixes WebView2 #5574 by
         // nudging the video box 4px so it doesn't exactly match the window and trigger the overlay
         // present-skip). On by default. The 4px is a symmetric crop, imperceptible on normal video;

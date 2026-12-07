@@ -139,6 +139,19 @@
                                            FontSize="12"
                                            FontWeight="SemiBold"/>
                             </Border>
+                            <!-- Shown when the video was closed part-way; it reopens there. -->
+                            <Border HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Visibility="{Binding ResumeVisibility}"
+                                    Background="#E61E7391"
+                                    CornerRadius="3"
+                                    Padding="5,1"
+                                    Margin="4,0,0,4">
+                                <TextBlock Text="{Binding ResumeLabel}"
+                                           Foreground="White"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"/>
+                            </Border>
                         </Grid>
 
                         <!-- Title + channel + views -->

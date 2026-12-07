@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - Unreleased
+
+### Added
+
+- **Resume where you left off.** Closing a video saves its position and reopening it continues from there; search results tag such videos "Resume 3:42". Toggle under Player → Playback, on by default.
+
 ## [1.0.1] - 2026-08-26
 
 ### Fixed

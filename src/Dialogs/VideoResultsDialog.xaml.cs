@@ -49,6 +49,8 @@ namespace FullVid.Dialogs
         private readonly Action<VideoResult> _onDownload;
         private readonly Action _onClose;
         private readonly Action<int> _onCategoryChanged;
+        // Saved watch position per video id, for the card's "Resume" badge. Null = feature off.
+        private readonly Func<string, double?> _resumeAt;
         private readonly System.Collections.Generic.IReadOnlyList<Models.VideoCategory> _categories;
         private int _categoryIndex;
         private readonly ObservableCollection<ResultRow> _rows = new ObservableCollection<ResultRow>();
@@ -85,7 +87,8 @@ namespace FullVid.Dialogs
             Action<VideoResult> onWatch,
             Action<VideoResult> onDownload,
             Action onClose,
-            Action<int> onCategoryChanged)
+            Action<int> onCategoryChanged,
+            Func<string, double?> resumeAt = null)
         {
             InitializeComponent();
 
@@ -95,6 +98,7 @@ namespace FullVid.Dialogs
             _onDownload = onDownload;
             _onClose = onClose;
             _onCategoryChanged = onCategoryChanged;
+            _resumeAt = resumeAt;
 
             // Read the confirm/cancel swap once, up front. Read-only SDK property; default
             // to un-swapped on any failure so A always confirms in the worst case.
@@ -167,7 +171,7 @@ namespace FullVid.Dialogs
 
             _rows.Clear();
             foreach (var r in results ?? Enumerable.Empty<VideoResult>())
-                _rows.Add(new ResultRow(r));
+                _rows.Add(new ResultRow(r, _resumeAt?.Invoke(r.Id)));
 
             if (_rows.Count > 0)
             {
@@ -355,10 +359,13 @@ namespace FullVid.Dialogs
             public string Duration => FormatDuration(Source.Duration);
             public string SubLine => BuildSubLine(Source);
             public BitmapImage Thumbnail { get; }
+            public string ResumeLabel { get; }
+            public Visibility ResumeVisibility => ResumeLabel == null ? Visibility.Collapsed : Visibility.Visible;
 
-            public ResultRow(VideoResult source)
+            public ResultRow(VideoResult source, double? resumeAt)
             {
                 Source = source;
+                if (resumeAt.HasValue) ResumeLabel = "Resume " + FormatDuration(TimeSpan.FromSeconds(resumeAt.Value));
                 Thumbnail = LoadThumbnail(source.ThumbnailUrl);
             }
 
