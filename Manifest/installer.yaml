@@ -6,11 +6,11 @@ Packages:
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.2/FullReel-1_0_2.pext'
     Changelog:
       - '[New Feature] Videos resume where you left off, with a Resume tag on them in search results.'
-      - '[New Feature] FullReel entry below Play in the Fullscreen game menu.'
-      - '[New Feature] Recently watched sidebar beside the search results.'
+      - '[New Feature] FullReel entry below Play in the Fullscreen game menu for quicker access.'
+      - '[New Feature] New Recently watched sidebar beside the search results to quickly revisit what you last watched.'
       - '[Fixed] Settings could show a working yt-dlp as Invalid.'
       - '[Improved] Settings reorganised into groups on a side rail, styled to match UniPlaySong.'
-      - '[Improved] B in the player goes back to the search results.'
+      - '[Improved] B in the FullReel player goes back to the search results.'
   - Version: 1.0.1
     RequiredApiVersion: 6.16.0
     ReleaseDate: 2026-08-26
