@@ -140,7 +140,7 @@ namespace FullVid.Dialogs
                 "<b class=\"fvkey\">Y / D</b> Save" + sep +
                 "<b class=\"fvkey\">Select / F</b> Fullscreen" + sep +
                 "<b class=\"fvkey\">RB / P</b> Hide UI" + sep +
-                "<b class=\"fvkey-close\">B / Esc</b> Close";
+                "<b class=\"fvkey-close\">B / Esc</b> Back";
 
             var bottomBar = !frostedBar ? "" :
                 "<div id=\"bbar\" class=\"fvbar fvbar-bottom\">" +

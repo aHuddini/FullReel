@@ -57,6 +57,15 @@ namespace FullVid.Dialogs
         private readonly ObservableCollection<ResultRow> _recentRows = new ObservableCollection<ResultRow>();
         // True while the sidebar is the active column: A/Y/D-pad act on it.
         private bool _inRecent;
+        // The docked window hosting RecentPanel; null until there is history to show.
+        private Window _sidePanel;
+        private readonly Dictionary<string, BitmapImage> _thumbnails = new Dictionary<string, BitmapImage>();
+
+        // Back from the player, Playnite's keyboard twin of the B press (or a bounce) can arrive
+        // after the player's own 100ms close hold, and would close the results too. Ignore Close
+        // this long after returning.
+        private const int BackGuardMs = 400;
+        private DateTime _backAt = DateTime.MinValue;
         private readonly System.Collections.Generic.IReadOnlyList<Models.VideoCategory> _categories;
         private int _categoryIndex;
         private readonly ObservableCollection<ResultRow> _rows = new ObservableCollection<ResultRow>();
@@ -123,14 +132,9 @@ namespace FullVid.Dialogs
             ResultsListBox.ItemsSource = _rows;
 
             foreach (var r in recent ?? Enumerable.Empty<VideoResult>())
-                _recentRows.Add(new ResultRow(r, _tagFor?.Invoke(r.Id)));
+                _recentRows.Add(Row(r));
             RecentListBox.ItemsSource = _recentRows;
-            if (_recentRows.Count == 0)
-            {
-                RecentPanel.Visibility = Visibility.Collapsed;
-                RecentHintSep.Text = RecentHintKey.Text = RecentHintLabel.Text = string.Empty;
-            }
-            else RecentListBox.SelectedIndex = 0;
+            if (_recentRows.Count > 0) RecentListBox.SelectedIndex = 0;
             MarkActiveColumn();
 
             Loaded += OnDialogLoaded;
@@ -193,7 +197,7 @@ namespace FullVid.Dialogs
 
             _rows.Clear();
             foreach (var r in results ?? Enumerable.Empty<VideoResult>())
-                _rows.Add(new ResultRow(r, _tagFor?.Invoke(r.Id)));
+                _rows.Add(Row(r));
 
             if (_rows.Count > 0)
             {
@@ -232,6 +236,7 @@ namespace FullVid.Dialogs
                 ResultsListBox.Focus();
             }
 
+            EnsureSidebar(recenter: true);
             GetRouter()?.Register(this);
         }
 
@@ -311,7 +316,7 @@ namespace FullVid.Dialogs
                     InvokeWithSelected(_onDownload);
                     break;
                 case DialogAction.Close:
-                    CloseDeferred();
+                    if ((DateTime.Now - _backAt).TotalMilliseconds >= BackGuardMs) CloseDeferred();
                     break;
                 case DialogAction.NavigateUp:
                     Navigate(-1);
@@ -329,7 +334,7 @@ namespace FullVid.Dialogs
                     SetColumn(recent: false);
                     break;
                 case DialogAction.FocusRecent:
-                    if (_recentRows.Count > 0) SetColumn(recent: true);
+                    if (_sidePanel != null && _recentRows.Count > 0) SetColumn(recent: true);
                     break;
             }
         }
@@ -373,7 +378,87 @@ namespace FullVid.Dialogs
             _inRecent = recent;
             MarkActiveColumn();
             if (ActiveList.SelectedIndex < 0 && ActiveRows.Count > 0) ActiveList.SelectedIndex = 0;
-            ActiveList.Focus();
+            FocusActive();
+        }
+
+        // The sidebar lives in another (never-activated) window, so keyboard focus stays in
+        // this one either way; the Tag-driven highlight shows which column is active.
+        private void FocusActive()
+        {
+            if (_inRecent) Focus();
+            else ResultsListBox.Focus();
+        }
+
+        // Moves RecentPanel into a window docked outside this one's right edge. No-op without
+        // history or once done. recenter: first open only, so the pair sits centred.
+        private void EnsureSidebar(bool recenter)
+        {
+            if (_sidePanel != null || _recentRows.Count == 0) return;
+            var host = Window.GetWindow(this);
+            if (host == null) return;
+
+            (RecentPanel.Parent as Panel)?.Children.Remove(RecentPanel);
+            RecentPanel.Visibility = Visibility.Visible;
+            _sidePanel = DockedSidePanel.Attach(host, RecentPanel, Resources, recenter);
+            RecentHintSep.Text = "   •   ";
+            RecentHintKey.Text = "◄ ►";
+            RecentHintLabel.Text = " Recent";
+        }
+
+        // Back from the player: retag the cards and reload the sidebar from the updated history.
+        public void ReturnFromPlayer(IEnumerable<VideoResult> recent)
+        {
+            _backAt = DateTime.Now;
+
+            var selected = ResultsListBox.SelectedIndex;
+            var results = _rows.Select(r => r.Source).ToList();
+            _rows.Clear();
+            foreach (var r in results) _rows.Add(Row(r));
+            if (_rows.Count > 0) ResultsListBox.SelectedIndex = Math.Max(0, Math.Min(_rows.Count - 1, selected));
+
+            _recentRows.Clear();
+            foreach (var r in recent ?? Enumerable.Empty<VideoResult>())
+                _recentRows.Add(Row(r));
+            if (_recentRows.Count > 0)
+            {
+                RecentListBox.SelectedIndex = 0; // the video just watched
+                RecentListBox.ScrollIntoView(RecentListBox.SelectedItem);
+            }
+
+            _sidePanel?.Show();
+            EnsureSidebar(recenter: false);
+            FocusActive();
+        }
+
+        // The player covers the results; the docked panel would otherwise stay on top of it.
+        public void LeaveForPlayer() => _sidePanel?.Hide();
+
+        private ResultRow Row(VideoResult r) => new ResultRow(r, _tagFor?.Invoke(r.Id), Thumbnail(r.ThumbnailUrl));
+
+        // One image per URL for the window's lifetime: the sidebar and the results show the same
+        // videos, and two simultaneous downloads of one URL can leave one image blank. Also spares
+        // a re-download when the rows are rebuilt on return from the player.
+        private BitmapImage Thumbnail(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return null;
+            if (_thumbnails.TryGetValue(url, out var cached)) return cached;
+            BitmapImage bmp = null;
+            try
+            {
+                bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(url, UriKind.Absolute);
+                bmp.DownloadFailed += (s, e) => Logger.Warn(e.ErrorException, "Thumbnail download failed: " + url);
+                bmp.EndInit();
+            }
+            catch (Exception ex)
+            {
+                Logger.Debug(ex, "Failed to load thumbnail: " + url);
+                bmp = null;
+            }
+            _thumbnails[url] = bmp;
+            return bmp;
         }
 
         // Only the active column shows the strong highlight, so A's target is never ambiguous.
@@ -397,7 +482,7 @@ namespace FullVid.Dialogs
             if (count == 0) return;
             list.SelectedIndex = Math.Max(0, Math.Min(count - 1, list.SelectedIndex + offset));
             list.ScrollIntoView(list.SelectedItem);
-            list.Focus();
+            FocusActive();
         }
 
         // View-model wrapper so the XAML DataTemplate binds display-ready values.
@@ -412,33 +497,11 @@ namespace FullVid.Dialogs
             public string Tag { get; }
             public Visibility TagVisibility => Tag == null ? Visibility.Collapsed : Visibility.Visible;
 
-            public ResultRow(VideoResult source, string tag)
+            public ResultRow(VideoResult source, string tag, BitmapImage thumbnail)
             {
                 Source = source;
                 Tag = tag;
-                Thumbnail = LoadThumbnail(source.ThumbnailUrl);
-            }
-
-            // Async, non-blocking BitmapImage load. OnLoad caches the decoded image and
-            // releases the stream; a bad/empty URL just yields no image (fails silently).
-            private static BitmapImage LoadThumbnail(string url)
-            {
-                if (string.IsNullOrWhiteSpace(url)) return null;
-                try
-                {
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                    bmp.UriSource = new Uri(url, UriKind.Absolute);
-                    bmp.EndInit();
-                    return bmp;
-                }
-                catch (Exception ex)
-                {
-                    Logger.Debug(ex, "Failed to load thumbnail: " + url);
-                    return null;
-                }
+                Thumbnail = thumbnail;
             }
 
             private static string BuildSubLine(VideoResult r)

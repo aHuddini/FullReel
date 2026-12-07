@@ -33,7 +33,7 @@
                 <Run Text=" • " Foreground="#66FFFFFF"/>
                 <Run Text="RB / P" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Hide UI" Foreground="#F5F5F5"/>
                 <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Close" Foreground="#F5F5F5"/>
+                <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Back" Foreground="#F5F5F5"/>
             </TextBlock>
         </ResourceDictionary>
     </UserControl.Resources>

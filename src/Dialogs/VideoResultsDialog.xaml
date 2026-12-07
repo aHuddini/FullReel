@@ -46,10 +46,6 @@
     </UserControl.Resources>
 
     <Grid Margin="16">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/> <!-- Recently watched (collapsed when empty) -->
-        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>  <!-- Title -->
             <RowDefinition Height="Auto"/>  <!-- Controller hint -->
@@ -58,7 +54,7 @@
         </Grid.RowDefinitions>
 
         <!-- Branded header: FullReel logo icon + wordmark. -->
-        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+        <StackPanel Grid.Row="0" Orientation="Horizontal"
                     HorizontalAlignment="Center" Margin="0,0,0,12">
             <Image Source="pack://application:,,,/FullVid;component/Images/FullReelIcon.png"
                    Width="40" Height="40" Margin="0,0,10,0"
@@ -73,7 +69,7 @@
         </StackPanel>
 
         <!-- Frosted-glass hint strip: translucent panel, accent keys, top highlight line. -->
-        <Border Grid.Row="1" Grid.ColumnSpan="2"
+        <Border Grid.Row="1"
                 Background="#B0141414"
                 BorderBrush="#33FFFFFF"
                 BorderThickness="0,1,0,1"
@@ -91,15 +87,15 @@
                 <Run Text="D-Pad / Arrows" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Navigate" Foreground="#F5F5F5"/>
                 <Run Text="   •   " Foreground="#66FFFFFF"/>
                 <Run Text="LB / RB · Q / E" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Category" Foreground="#F5F5F5"/>
-                <Run x:Name="RecentHintSep" Text="   •   " Foreground="#66FFFFFF"/>
-                <Run x:Name="RecentHintKey" Text="◄ ►" Foreground="#B39DDB" FontWeight="Bold"/><Run x:Name="RecentHintLabel" Text=" Recent" Foreground="#F5F5F5"/>
+                <!-- Filled in by code once the sidebar exists. --><Run x:Name="RecentHintSep" Foreground="#66FFFFFF"/>
+                <Run x:Name="RecentHintKey" Foreground="#B39DDB" FontWeight="Bold"/><Run x:Name="RecentHintLabel" Foreground="#F5F5F5"/>
                 <Run Text="   •   " Foreground="#66FFFFFF"/>
                 <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Close" Foreground="#F5F5F5"/>
             </TextBlock>
         </Border>
 
         <!-- Category tabs (mouse-clickable; LB/RB and Q/E cycle). Populated + styled in code-behind. -->
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Name="CategoryTabs" Orientation="Horizontal"
+        <StackPanel Grid.Row="2" Name="CategoryTabs" Orientation="Horizontal"
                     HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
         <!-- Status card: shown while searching or when a search yields nothing/errors. A frosted
@@ -195,12 +191,14 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <!-- Recently watched for this game: D-pad Right enters, Left returns. Hidden when empty. -->
-        <Border Grid.Row="3" Grid.Column="1"
-                Name="RecentPanel"
-                Width="260"
-                Margin="12,0,0,0"
-                Background="#B0141414"
+        <!-- Recently watched for this game. Parked here collapsed; code moves it into a panel docked
+             outside the window's right edge (DockedSidePanel) when there is history, so the results
+             keep their full width. D-pad Right enters it, Left returns. -->
+        <Border Name="RecentPanel"
+                Visibility="Collapsed"
+                Width="276"
+                Margin="6,0,0,0"
+                Background="#F2181818"
                 BorderBrush="#33FFFFFF"
                 BorderThickness="1"
                 CornerRadius="6"

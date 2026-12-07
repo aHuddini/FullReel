@@ -6,10 +6,12 @@
 
 - **Resume where you left off.** Closing a video saves its position and reopening it continues from there; search results tag such videos "Resume 3:42". Toggle under Player → Playback, on by default.
 - **FullReel in the Fullscreen game menu.** A FullReel row sits below Play/Install, besides the Extensions entry. Toggle under Integrations → Game Menu, on by default.
+- **Recently watched sidebar.** Search results open with the game's last 20 watched videos in a panel docked to the window's right edge; D-pad left/right switches columns. The panel hides while a video plays.
 
 ### Changed
 
 - **Settings reorganised into six groups on a side rail**, each with its own page tabs, styled to match UniPlaySong's settings. Helper text trimmed to one line per setting; detail moved to tooltips.
+- **B in the player returns to the search results** instead of closing FullReel; tags and the sidebar refresh with the video just watched.
 
 ### Fixed
 

@@ -206,17 +206,23 @@ namespace FullVid
                 bridge.Pause();
                 upsPaused = true;
             }
-            var handedOff = false; // true while a watch/download continues the session
+            var handedOff = false; // true while a download continues the session
+            Func<IEnumerable<VideoResult>> recentForGame = () =>
+                _history.ForGame(game.Id, RecentInSidebar).Select(e => e.ToResult());
 
             dialog = new VideoResultsDialog(
                 _api,
                 categories,
-                onWatch: v =>
+                // The player opens over the results, which stay open: B in the player comes back
+                // here. Deferred so the press that chose the video finishes before the player's
+                // modal loop starts. If the session already holds UPS paused, the player gets no
+                // bridge, or closing it would resume the music while the user is still browsing.
+                onWatch: v => window?.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    handedOff = true;
-                    window?.Close();
-                    WatchVideo(game, v); // player pauses/resumes UPS around itself
-                },
+                    dialog.LeaveForPlayer();
+                    WatchVideo(game, v, window, upsPaused ? null : new UniPlaySongBridge(new ProcessUriInvoker()));
+                    dialog.ReturnFromPlayer(recentForGame());
+                })),
                 onDownload: v =>
                 {
                     handedOff = true;
@@ -227,15 +233,15 @@ namespace FullVid
                 onClose: () => window?.Close(),
                 onCategoryChanged: runSearch,
                 tagFor: id => _history.TagFor(id, settings.ResumeWhereLeftOff),
-                recent: _history.ForGame(game.Id, RecentInSidebar).Select(e => e.ToResult()));
+                recent: recentForGame());
 
             window = DialogHelper.CreateFullscreenDialog(_api, dialog, "FullReel", 900, 640, IsFullscreen);
             DialogHelper.AddFocusReturnHandler(window, _api, "FindVideos");
             window.Closed += (s, e) =>
             {
                 cts?.Cancel();
-                // Resume only when the session truly ends here (B/Esc on the results). Watch and
-                // download paths resume via their own completion instead.
+                // Resume only when the session truly ends here (B/Esc on the results). The
+                // download path resumes via its own completion instead.
                 if (upsPaused && !handedOff) bridge.Resume();
             };
 
@@ -244,13 +250,12 @@ namespace FullVid
             cts?.Dispose();
         }
 
-        // Opens the fullscreen WebView2 player for the chosen result. The bridge (default
-        // ProcessUriInvoker) pauses/resumes UniPlaySong around playback; settings decide
-        // whether that happens at all. Y in the player routes back through DownloadVideo.
-        private void WatchVideo(Game game, VideoResult video)
+        // Opens the fullscreen WebView2 player over the results window (owner) and returns when it
+        // closes. The bridge pauses/resumes UniPlaySong around playback (null = leave UPS alone);
+        // settings decide whether that happens at all. Y in the player routes through DownloadVideo.
+        private void WatchVideo(Game game, VideoResult video, Window owner, UniPlaySongBridge bridge)
         {
             var settings = _settingsViewModel.Settings;
-            var bridge = new UniPlaySongBridge(new ProcessUriInvoker());
 
             Window window = null;
             var player = new VideoPlayerDialog(_api, video, settings, bridge,
@@ -266,7 +271,9 @@ namespace FullVid
             // in-page, so window chrome would just be a mismatched duplicate strip. 1280x720 =
             // exact 16:9, so the cover-sized video neither letterboxes nor crops/upscales.
             window = DialogHelper.CreateBorderlessDialog(_api, player, 1280, 720, IsFullscreen);
-            DialogHelper.AddFocusReturnHandler(window, _api, "WatchVideo");
+            // Owned by the results so closing it lands back there. No focus-return handler: in
+            // Desktop it would activate Playnite's main window over the results.
+            if (owner != null) window.Owner = owner;
             window.ShowDialog();
         }
 
