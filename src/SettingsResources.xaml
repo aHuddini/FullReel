@@ -1,0 +1,368 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Settings page look, ported from UniPlaySong's Controls/Settings/SettingsResources.xaml so the
+         two add-ons read as siblings. Every text style sets Foreground itself: an inherited colour
+         loses to the Playnite theme's implicit TextBlock style and can land near-black on this ground. -->
+
+    <SolidColorBrush x:Key="FvGround"     Color="#12171E"/>
+    <SolidColorBrush x:Key="FvSurface"    Color="#1A222C"/>
+    <SolidColorBrush x:Key="FvStroke"     Color="#31404F"/>
+    <SolidColorBrush x:Key="FvStrokeHi"   Color="#4A5F73"/>
+    <SolidColorBrush x:Key="FvAccent"     Color="#4CC2FF"/>
+    <SolidColorBrush x:Key="FvText"       Color="#E4E9EF"/>
+    <SolidColorBrush x:Key="FvTextMuted"  Color="#93A1B0"/>
+
+    <!-- A slow diagonal, too faint to read as a gradient, so the page doesn't look unpainted. -->
+    <LinearGradientBrush x:Key="FvGroundGlass" StartPoint="0,0" EndPoint="0.85,1">
+        <GradientStop Offset="0"   Color="#1A212B"/>
+        <GradientStop Offset="0.5" Color="#161C25"/>
+        <GradientStop Offset="1"   Color="#131922"/>
+    </LinearGradientBrush>
+
+    <!-- Page root. Padding here, not on the inner panel, so the ground fills the whole page. -->
+    <Style x:Key="FvPage" TargetType="ScrollViewer">
+        <Setter Property="Background" Value="{StaticResource FvGroundGlass}"/>
+        <Setter Property="Padding" Value="22,18,22,24"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="TextElement.Foreground" Value="{StaticResource FvText}"/>
+    </Style>
+
+    <Style x:Key="FvPageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+
+    <!-- Weight stated, not inherited: Playnite's implicit TextBlock style would otherwise decide it. -->
+    <Style x:Key="FvLabel" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="FvBody" TargetType="TextBlock" BasedOn="{StaticResource FvLabel}">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+
+    <!-- Indent lines the hint up with the toggle's label, not its switch: 24 track + 8 gap. -->
+    <Style x:Key="FvHint" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{StaticResource FvTextMuted}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="32,1,0,12"/>
+    </Style>
+
+    <!-- Toggle switch: recessed groove, machined cap that throws rather than glides. -->
+    <LinearGradientBrush x:Key="FvKnobFace" StartPoint="0.3,0" EndPoint="0.7,1">
+        <GradientStop Offset="0"    Color="#FFFFFF"/>
+        <GradientStop Offset="0.30" Color="#E8EFF6"/>
+        <GradientStop Offset="0.62" Color="#B2C0CE"/>
+        <GradientStop Offset="1"    Color="#75838F"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvKnobFaceHover" StartPoint="0.3,0" EndPoint="0.7,1">
+        <GradientStop Offset="0"    Color="#FFFFFF"/>
+        <GradientStop Offset="0.30" Color="#F6FAFE"/>
+        <GradientStop Offset="0.62" Color="#D2DEEA"/>
+        <GradientStop Offset="1"    Color="#94A3B2"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvGrooveOff" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0"    Color="#0F151C"/>
+        <GradientStop Offset="0.55" Color="#1E2733"/>
+        <GradientStop Offset="1"    Color="#2C3843"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvGrooveOn" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0"    Color="#154759"/>
+        <GradientStop Offset="0.55" Color="#1E7391"/>
+        <GradientStop Offset="1"    Color="#3BACD1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FvOnRim" Color="#1F5F76"/>
+    <SolidColorBrush x:Key="FvLedOn" Color="#A7E8FF"/>
+    <!-- Sub-option: deep blue, a stop quieter than the parent's cyan. -->
+    <LinearGradientBrush x:Key="FvGrooveOnSub" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0"    Color="#16273F"/>
+        <GradientStop Offset="0.55" Color="#22406B"/>
+        <GradientStop Offset="1"    Color="#3A63A0"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FvOnRimSub" Color="#1E355C"/>
+    <SolidColorBrush x:Key="FvLedOnSub" Color="#A8C6F0"/>
+    <LinearGradientBrush x:Key="FvLipSheen" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0"   Color="#00FFFFFF"/>
+        <GradientStop Offset="0.5" Color="#62FFFFFF"/>
+        <GradientStop Offset="1"   Color="#00FFFFFF"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvLipSheenHover" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0"   Color="#00FFFFFF"/>
+        <GradientStop Offset="0.5" Color="#B8FFFFFF"/>
+        <GradientStop Offset="1"   Color="#00FFFFFF"/>
+    </LinearGradientBrush>
+
+    <!-- Background, BorderBrush and Tag carry the ON colours, so FvToggleChild recolours without a new template. -->
+    <Style x:Key="FvToggle" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,7,0,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="{StaticResource FvGrooveOn}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource FvOnRim}"/>
+        <Setter Property="Tag" Value="{StaticResource FvLedOn}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <Grid Width="24" Height="13" VerticalAlignment="Center">
+                            <Border x:Name="Track" Background="{StaticResource FvGrooveOff}"
+                                    BorderBrush="#0B1015" BorderThickness="1"
+                                    SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+                            <Border Height="2.5" VerticalAlignment="Top" Margin="1,1,1,0"
+                                    IsHitTestVisible="False" Background="#20000000"/>
+                            <Border x:Name="Lip" Height="1" VerticalAlignment="Top" Margin="2,0,2,0"
+                                    IsHitTestVisible="False" Background="{StaticResource FvLipSheen}"/>
+                            <Border x:Name="Thumb" Width="12" Height="10"
+                                    Background="{StaticResource FvKnobFace}"
+                                    BorderBrush="#4B5764" BorderThickness="0.75"
+                                    HorizontalAlignment="Left" Margin="1.5,0,0,0" SnapsToDevicePixels="True">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000000" BlurRadius="1" ShadowDepth="0.8" Direction="270" Opacity="0.4"/>
+                                </Border.Effect>
+                                <Grid>
+                                    <Border Height="1" VerticalAlignment="Top" Margin="1,0,1,0" Background="#69FFFFFF"/>
+                                    <Border Height="1" VerticalAlignment="Bottom" Margin="1,0,1,0" Background="#56000000"/>
+                                    <Border VerticalAlignment="Top" Height="4.5">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Offset="0" Color="#54FFFFFF"/>
+                                                <GradientStop Offset="1" Color="#00FFFFFF"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Ellipse x:Name="Led" Width="3" Height="3" Fill="#6B7885"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.45"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ContentPresenter x:Name="Label" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,1.5,0"/>
+                            <Setter TargetName="Led" Property="Fill" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="Led" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Thumb" Property="Background" Value="{StaticResource FvKnobFaceHover}"/>
+                            <Setter TargetName="Thumb" Property="BorderBrush" Value="#A9BAC9"/>
+                            <Setter TargetName="Lip" Property="Background" Value="{StaticResource FvLipSheenHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Track" Property="Opacity" Value="0.35"/>
+                            <Setter TargetName="Label" Property="Opacity" Value="0.35"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A toggle that only means anything while its parent is on: indented, lit blue. -->
+    <Style x:Key="FvToggleChild" TargetType="CheckBox" BasedOn="{StaticResource FvToggle}">
+        <Setter Property="Margin" Value="24,7,0,0"/>
+        <Setter Property="Background" Value="{StaticResource FvGrooveOnSub}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource FvOnRimSub}"/>
+        <Setter Property="Tag" Value="{StaticResource FvLedOnSub}"/>
+    </Style>
+
+    <!-- Inputs are recesses; left unstyled they are stark white boxes that pull the eye. -->
+    <LinearGradientBrush x:Key="FvWellFace" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0"   Color="#0E141A"/>
+        <GradientStop Offset="0.6" Color="#1B232E"/>
+        <GradientStop Offset="1"   Color="#28323D"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvWellRim" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0"   Color="#5A6A7A"/>
+        <GradientStop Offset="0.5" Color="#2C3743"/>
+        <GradientStop Offset="1"   Color="#141A21"/>
+    </LinearGradientBrush>
+
+    <Style x:Key="FvTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource FvAccent}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource FvAccent}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="7,4"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{StaticResource FvWellFace}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource FvWellRim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Well" CornerRadius="4"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                      Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource FvAccent}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource FvStrokeHi}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Well" Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Dropdown: closed box is the same recess as a text box, the popup a raised panel. -->
+    <Style x:Key="FvComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="9,5"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="#243040"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="#1D3A4C"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FvComboBox" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource FvComboBoxItem}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Well" CornerRadius="4" Background="{StaticResource FvWellFace}"
+                                            BorderBrush="{StaticResource FvWellRim}" BorderThickness="1" SnapsToDevicePixels="True">
+                                        <Path x:Name="Chevron" Data="M 0,0 L 7,0 L 3.5,4.5 Z" Fill="{StaticResource FvTextMuted}"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource FvStrokeHi}"/>
+                                            <Setter TargetName="Chevron" Property="Fill" Value="{StaticResource FvAccent}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource FvAccent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                          Margin="9,0,26,0" VerticalAlignment="Center"/>
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                            <Border Background="#161D26" BorderBrush="{StaticResource FvStrokeHi}" BorderThickness="1"
+                                    CornerRadius="4" Margin="0,3,0,0"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer>
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Button: bevelled panel; pressed inverts to the well so it reads as pushed in. -->
+    <LinearGradientBrush x:Key="FvButtonFace" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#2B3644"/>
+        <GradientStop Offset="1" Color="#1D2530"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvButtonFaceHover" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#384656"/>
+        <GradientStop Offset="1" Color="#26303C"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FvButtonRim" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0"   Color="#7C8EA0"/>
+        <GradientStop Offset="0.5" Color="#3C4959"/>
+        <GradientStop Offset="1"   Color="#212934"/>
+    </LinearGradientBrush>
+
+    <Style x:Key="FvButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource FvText}"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" CornerRadius="4" Background="{StaticResource FvButtonFace}"
+                            BorderBrush="{StaticResource FvButtonRim}" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{StaticResource FvButtonFaceHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{StaticResource FvWellFace}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Face" Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Implicit within the settings view only (this dictionary is merged there, not app-wide),
+         so every control on a page gets the look without restating a Style. -->
+    <Style TargetType="TextBlock" BasedOn="{StaticResource FvLabel}"/>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource FvToggle}"/>
+    <Style TargetType="TextBox" BasedOn="{StaticResource FvTextBox}"/>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource FvComboBox}"/>
+    <Style TargetType="Button" BasedOn="{StaticResource FvButton}"/>
+</ResourceDictionary>

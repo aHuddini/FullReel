@@ -8,6 +8,10 @@
              mc:Ignorable="d"
              d:DesignHeight="520" d:DesignWidth="720">
     <UserControl.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="pack://application:,,,/FullVid;component/SettingsResources.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
         <ObjectDataProvider x:Key="CookieModeValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="local:CookieMode"/>
@@ -28,16 +32,8 @@
         <SolidColorBrush x:Key="NavText" Color="#9AA7B4"/>
         <SolidColorBrush x:Key="NavTextActive" Color="#FFFFFF"/>
 
-        <!-- One short line under a setting. Anything longer goes in the setting's ToolTip. -->
-        <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="Gray"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="24,2,0,0"/>
-        </Style>
-
         <!-- Left label of a label + control row. -->
-        <Style x:Key="RowLabel" TargetType="TextBlock">
+        <Style x:Key="RowLabel" TargetType="TextBlock" BasedOn="{StaticResource FvLabel}">
             <Setter Property="Width" Value="130"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -54,7 +50,9 @@
                                 Padding="13,9"
                                 TextElement.Foreground="{StaticResource NavText}"
                                 TextElement.FontSize="12.5">
-                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center">
+                                <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+                            </ContentPresenter>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -85,7 +83,9 @@
                                 Padding="13,8,13,6"
                                 TextElement.Foreground="{StaticResource NavText}"
                                 TextElement.FontSize="12">
-                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center">
+                                <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+                            </ContentPresenter>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -105,10 +105,12 @@
         <!-- The rail of groups. MinWidth, not Width, so a longer group name widens it instead of clipping. -->
         <Style x:Key="NavRail" TargetType="TabControl">
             <Setter Property="ItemContainerStyle" Value="{StaticResource NavRailItem}"/>
+            <Setter Property="Foreground" Value="{StaticResource FvText}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
-                        <Grid>
+                        <!-- Own background and text colour, so the pages match the rail on any Playnite theme. -->
+                        <Grid Background="{StaticResource NavGround}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -131,6 +133,7 @@
         <!-- The page strip inside a group. Keyed, not implicit, so it never restyles a TabControl on a page. -->
         <Style x:Key="NavStrip" TargetType="TabControl">
             <Setter Property="ItemContainerStyle" Value="{StaticResource NavStripItem}"/>
+            <Setter Property="Foreground" Value="{StaticResource FvText}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
@@ -149,6 +152,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+      </ResourceDictionary>
     </UserControl.Resources>
 
     <!-- Two-level navigation: groups on the rail, pages on each group's strip. Every group is a
@@ -158,8 +162,8 @@
         <TabItem Header="Setup">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="Tools">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,5">
                                 <TextBlock Text="yt-dlp path:" Style="{StaticResource RowLabel}"/>
                                 <TextBox Text="{Binding Settings.YtDlpPath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
@@ -179,15 +183,15 @@
                                 <Button Content="Browse..." Width="80" Command="{Binding BrowseDeno}"/>
                                 <TextBlock Text="{Binding DenoStatus}" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"/>
                             </StackPanel>
-                            <TextBlock Text="All three tools must show a checkmark." Style="{StaticResource Hint}" Margin="130,6,0,0"/>
+                            <TextBlock Text="All three tools must show a checkmark." Style="{StaticResource FvHint}" Margin="130,6,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Troubleshooting">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
-                            <TextBlock Text="Search or downloads returning nothing?" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                            <TextBlock TextWrapping="Wrap" Foreground="#DDDDDD" FontSize="12" LineHeight="21">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
+                            <TextBlock Text="Search or downloads returning nothing?" Style="{StaticResource FvPageTitle}"/>
+                            <TextBlock Style="{StaticResource FvBody}" LineHeight="21">
                                 <Run Text="1. All three tools must show a checkmark on Setup → Tools: yt-dlp, ffmpeg, AND deno. YouTube now needs deno to fetch videos."/>
                                 <LineBreak/><LineBreak/>
                                 <Run Text="2. Use the official Windows (.exe) builds of all three. yt-dlp: yt-dlp.exe. ffmpeg: the Windows build's ffmpeg.exe. deno: the Windows deno.exe. These versions are known-good with FullReel: yt-dlp 2026.03.17, ffmpeg 8.0.1 (gyan.dev build), deno 2.7.13."/>
@@ -211,44 +215,44 @@
         <TabItem Header="Player">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="Playback">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <CheckBox Content="Prefer HD playback (recommended)"
                                       IsChecked="{Binding Settings.ForceHdPlayback}"
                                       ToolTip="Falls back to automatic quality if the connection can't keep up. The upload itself still matters: some channels upload choppy or low-bitrate videos."/>
-                            <TextBlock Text="Plays the best quality the video offers instead of YouTube's automatic pick." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Plays the best quality the video offers instead of YouTube's automatic pick." Style="{StaticResource FvHint}"/>
                             <CheckBox Content="Prefer 1080p first"
                                       IsChecked="{Binding Settings.Prefer1080pFirst}"
-                                      IsEnabled="{Binding Settings.ForceHdPlayback}" Margin="24,10,0,0"
+                                      IsEnabled="{Binding Settings.ForceHdPlayback}" Style="{StaticResource FvToggleChild}"
                                       ToolTip="A lighter default that still looks sharp on 1080p screens."/>
-                            <TextBlock Text="Caps HD playback at 1080p instead of 1440p or 4K." Style="{StaticResource Hint}" Margin="48,2,0,0"/>
+                            <TextBlock Text="Caps HD playback at 1080p instead of 1440p or 4K." Style="{StaticResource FvHint}" Margin="56,1,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Controls Bar">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,5">
                                 <TextBlock Text="Style:" Style="{StaticResource RowLabel}"/>
                                 <ComboBox Width="160" SelectedItem="{Binding SelectedBarStyle}"
                                           ItemsSource="{Binding Source={StaticResource PlayerBarStyleValues}}"/>
                             </StackPanel>
                             <TextBlock Text="Performance is a plain strip with no glass. Pick it if playback stutters."
-                                       Style="{StaticResource Hint}" Margin="130,2,0,8"/>
+                                       Style="{StaticResource FvHint}" Margin="130,1,0,8"/>
                             <!-- Live preview of the selected style (a real render of each look). -->
                             <Border Margin="130,4,0,0" Width="420" HorizontalAlignment="Left"
-                                    BorderBrush="#3C3C3C" BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
+                                    BorderBrush="{StaticResource FvStroke}" BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
                                 <Image Source="{Binding BarStylePreviewPath}" Width="420" Height="160" Stretch="Fill"/>
                             </Border>
 
                             <CheckBox Content="Auto-hide the controls bar when the player is fullscreen"
                                       IsChecked="{Binding Settings.FullscreenBarAutoHide}" Margin="0,16,0,0"/>
-                            <TextBlock Text="RB / P toggles the bar during playback either way." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="RB / P toggles the bar during playback either way." Style="{StaticResource FvHint}"/>
 
                             <CheckBox Content="Keep the controls bar visible over black video (recommended)"
                                       IsChecked="{Binding Settings.KeepBarOverBlack}" Margin="0,12,0,0"
                                       ToolTip="The crop is even on all sides and invisible on normal video. Turn off only if you want the exact original framing."/>
-                            <TextBlock Text="Stops the bar from disappearing on black frames by trimming a few pixels." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Stops the bar from disappearing on black frames by trimming a few pixels." Style="{StaticResource FvHint}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -258,8 +262,8 @@
         <TabItem Header="Search">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="Results">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,5">
                                 <TextBlock Text="Results to show:" Style="{StaticResource RowLabel}"/>
                                 <TextBox Text="{Binding Settings.SearchResultCount}" Width="60" ToolTip="1 to 50."/>
@@ -268,7 +272,7 @@
                                 <TextBlock Text="Trailers search:" Style="{StaticResource RowLabel}"/>
                                 <TextBox Text="{Binding Settings.QueryTemplate}" Width="300"/>
                             </StackPanel>
-                            <TextBlock Text="{}{name} is replaced by the game's name." Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                            <TextBlock Text="{}{name} is replaced by the game's name." Style="{StaticResource FvHint}" Margin="130,1,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -278,21 +282,21 @@
         <TabItem Header="Downloads">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="Quality">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,5">
                                 <TextBlock Text="Quality:" Style="{StaticResource RowLabel}"/>
                                 <!-- The view model's ordered list, not Enum.GetValues, so options read highest-first. -->
                                 <ComboBox Width="140" SelectedItem="{Binding Settings.DownloadQuality}"
                                           ItemsSource="{Binding DownloadQualityOptions}"/>
                             </StackPanel>
-                            <TextBlock Text="Downloads land as the game's trailer in ExtraMetadataLoader." Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                            <TextBlock Text="Downloads land as the game's trailer in ExtraMetadataLoader." Style="{StaticResource FvHint}" Margin="130,1,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Cookies">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,5"
                                         ToolTip="Browser cookies (especially Chrome and Edge) often can't be read on recent versions. If so, use a custom cookies.txt file, or close the browser first.">
                                 <TextBlock Text="Cookies source:" Style="{StaticResource RowLabel}"/>
@@ -300,7 +304,7 @@
                                           ItemsSource="{Binding Source={StaticResource CookieModeValues}}"/>
                             </StackPanel>
                             <TextBlock Text="Leave on None unless a download fails as age-restricted or region-locked."
-                                       Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                                       Style="{StaticResource FvHint}" Margin="130,1,0,12"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,5">
                                 <TextBlock Text="Custom cookies file:" Style="{StaticResource RowLabel}"/>
                                 <TextBox Text="{Binding Settings.CustomCookiesFilePath, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,10,0"/>
@@ -310,12 +314,12 @@
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Client">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <CheckBox Content="Retry with another YouTube client when only low quality is offered"
                                       IsChecked="{Binding Settings.AutoClientFallback}"
                                       ToolTip="YouTube sometimes offers only 360p or 720p, which no quality setting can override. FullReel then retries once with a client that offers the full range."/>
-                            <TextBlock Text="Leave on." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Leave on." Style="{StaticResource FvHint}"/>
 
                             <StackPanel Orientation="Horizontal" Margin="0,16,0,0"
                                         ToolTip="Empty lets yt-dlp pick, and yt-dlp keeps up with YouTube's changes. Only set one (e.g. android_vr) if downloads stay low quality after updating yt-dlp.">
@@ -323,7 +327,7 @@
                                 <TextBox Text="{Binding Settings.YtDlpPlayerClient, UpdateSourceTrigger=PropertyChanged}" Width="200"/>
                             </StackPanel>
                             <TextBlock Text="Leave empty. Stuck at 360p or 720p? Update yt-dlp first."
-                                       Style="{StaticResource Hint}" Margin="130,2,0,0"/>
+                                       Style="{StaticResource FvHint}" Margin="130,1,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -333,26 +337,26 @@
         <TabItem Header="Integrations">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="UniPlaySong">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <CheckBox Content="Pause UniPlaySong while FullReel is open"
                                       IsChecked="{Binding Settings.PauseUniPlaySong}"
                                       ToolTip="Does nothing if UniPlaySong isn't installed."/>
-                            <TextBlock Text="Its music resumes when you close FullReel." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Its music resumes when you close FullReel." Style="{StaticResource FvHint}"/>
                             <CheckBox Content="Pause only in the player, not while searching"
                                       IsChecked="{Binding Settings.PausePlayerOnly}"
-                                      IsEnabled="{Binding Settings.PauseUniPlaySong}" Margin="24,10,0,0"/>
-                            <TextBlock Text="Keeps the music playing while you browse results." Style="{StaticResource Hint}" Margin="48,2,0,0"/>
+                                      IsEnabled="{Binding Settings.PauseUniPlaySong}" Style="{StaticResource FvToggleChild}"/>
+                            <TextBlock Text="Keeps the music playing while you browse results." Style="{StaticResource FvHint}" Margin="56,1,0,12"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Game Menu">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <CheckBox Content="Show FullReel below Play in the Fullscreen game menu"
                                       IsChecked="{Binding Settings.ShowInFullscreenGameMenu}"
                                       ToolTip="Some themes may not show it. The Extensions entry is always there."/>
-                            <TextBlock Text="FullReel also stays under Extensions." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="FullReel also stays under Extensions." Style="{StaticResource FvHint}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -362,15 +366,15 @@
         <TabItem Header="Advanced">
             <TabControl Style="{StaticResource NavStrip}">
                 <TabItem Header="Debug">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="20">
+                    <ScrollViewer Style="{StaticResource FvPage}">
+                        <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <CheckBox Content="Enable debug logging (FullReel.log)"
                                           IsChecked="{Binding Settings.EnableDebugLogging}" VerticalAlignment="Center"/>
                                 <Button Content="Open Log Folder" Width="120" Margin="16,0,0,0"
                                         Command="{Binding OpenLogFolder}"/>
                             </StackPanel>
-                            <TextBlock Text="Turn on only while chasing a problem." Style="{StaticResource Hint}"/>
+                            <TextBlock Text="Turn on only while chasing a problem." Style="{StaticResource FvHint}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
