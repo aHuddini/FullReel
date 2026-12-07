@@ -6,6 +6,7 @@
 - **Sibling project to UniPlaySong** at `C:\Projects\UniPSound\FullVid\` (UPS is at `..\UniPlaySong\`).
 - **Design spec:** `docs/superpowers/specs/2026-07-15-fullvid-design.md` (approved).
 - **Status:** shipped. 1.0.0 (2026-07-19), 1.0.1 (2026-08-26). Betas tagged `X.Y.Z-beta[N]`.
+- **Planned:** [search any video, Desktop sidebar + Fullscreen](project_future_free_search.md) — not started.
 
 ## Build / release workflow
 - Lives in `CLAUDE.md` (build round, beta, release, house rules). Version source of truth: `version.txt`.
