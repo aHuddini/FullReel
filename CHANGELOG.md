@@ -11,6 +11,10 @@
 
 - **Settings reorganised into six groups on a side rail**, each with its own page tabs, styled to match UniPlaySong's settings. Helper text trimmed to one line per setting; detail moved to tooltips.
 
+### Fixed
+
+- **Settings flagged a working yt-dlp as Invalid.** The tool check gave up after 3 seconds, and yt-dlp's one-file build takes longer to start; it now waits up to 10 seconds.
+
 ## [1.0.1] - 2026-08-26
 
 ### Fixed

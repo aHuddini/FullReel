@@ -7,6 +7,7 @@ Packages:
     Changelog:
       - '[New Feature] Videos resume where you left off, with a Resume tag on them in search results.'
       - '[New Feature] FullReel entry below Play in the Fullscreen game menu.'
+      - '[Fixed] Settings could show a working yt-dlp as Invalid.'
       - '[Improved] Settings reorganised into groups on a side rail, styled to match UniPlaySong.'
   - Version: 1.0.1
     RequiredApiVersion: 6.16.0

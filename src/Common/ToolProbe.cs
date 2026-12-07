@@ -15,6 +15,10 @@ namespace FullVid.Common
     // parsed version per path+mtime so repeated Settings opens don't re-shell.
     public class ToolProbe
     {
+        // yt-dlp.exe is a one-file bundle that unpacks itself on every run: --version took
+        // 3.5-3.8s on the dev box, so the old 3s limit flagged a working yt-dlp as Invalid.
+        private const int RunTimeoutMs = 10000;
+
         private readonly Dictionary<string, CacheEntry> _cache =
             new Dictionary<string, CacheEntry>(StringComparer.OrdinalIgnoreCase);
 
@@ -76,7 +80,7 @@ namespace FullVid.Common
                     // deadlock WaitForExit, and some tools print their version to stderr.
                     var outTask = proc.StandardOutput.ReadToEndAsync();
                     var errTask = proc.StandardError.ReadToEndAsync();
-                    if (!proc.WaitForExit(3000)) { try { proc.Kill(); } catch { } return null; }
+                    if (!proc.WaitForExit(RunTimeoutMs)) { try { proc.Kill(); } catch { } return null; }
                     if (proc.ExitCode != 0) return null;
 
                     var stdout = SafeResult(outTask);
