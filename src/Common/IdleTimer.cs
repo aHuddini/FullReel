@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 namespace FullVid.Common
 {
     // Windows' "time since last input", which screensavers and theme idle screens watch.
+    // Temporary, until Aniki Helper's own fix is out: memory/project_aniki_idle_workaround.md
     internal static class IdleTimer
     {
         private const uint MouseEventMove = 0x0001;

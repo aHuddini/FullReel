@@ -6,6 +6,7 @@
 - **Sibling project to UniPlaySong** at `C:\Projects\UniPSound\FullVid\` (UPS is at `..\UniPlaySong\`).
 - **Design spec:** `docs/superpowers/specs/2026-07-15-fullvid-design.md` (approved).
 - **Status:** shipped. 1.0.0 (2026-07-19), 1.0.1 (2026-08-26), 1.0.2 (2026-12-06). Betas tagged `X.Y.Z-beta[N]`.
+- **Temporary:** [idle nudge for Aniki's screensaver](project_aniki_idle_workaround.md) — remove once Aniki Helper's own fix is out and tested.
 - **Planned:** [search any video, Desktop sidebar + Fullscreen](project_future_free_search.md) — not started.
 
 ## Build / release workflow
