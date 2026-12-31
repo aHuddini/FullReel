@@ -46,6 +46,7 @@ namespace FullVid.Dialogs
         private readonly IPlayniteAPI _api;
         private readonly FullVidSettings _settings;
         private readonly UniPlaySongBridge _bridge;
+        private readonly string _webDataFolder;
         private readonly VideoResult _video;
         private readonly Action<VideoResult> _onDownload;
         private readonly bool _swapAB;
@@ -103,6 +104,7 @@ namespace FullVid.Dialogs
             VideoResult video,
             FullVidSettings settings,
             UniPlaySongBridge bridge,
+            string webDataFolder,
             Action<VideoResult> onDownload = null,
             double startAt = 0,
             Action<double, double> onStopped = null)
@@ -113,6 +115,7 @@ namespace FullVid.Dialogs
             _video = video;
             _settings = settings;
             _bridge = bridge;
+            _webDataFolder = webDataFolder;
             _onDownload = onDownload;
             _startAt = startAt;
             _onStopped = onStopped;
@@ -177,19 +180,24 @@ namespace FullVid.Dialogs
                 // --autoplay-policy=no-user-gesture-required so the picked video starts on load
                 // instead of waiting for an A/Space press (WebView2 blocks autoplay by default).
                 // Env is cached across opens (see _sharedEnv) — only the first open pays for it.
+                // Own data folder, never the default: that one is shared by everything in the Playnite
+                // process, and WebView2 refuses (0x8007139F) a second user of a folder with other options.
                 if (_sharedEnv == null)
                 {
                     var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-                    _sharedEnv = await CoreWebView2Environment.CreateAsync(null, null, options);
+                    _sharedEnv = await CoreWebView2Environment.CreateAsync(null, _webDataFolder, options);
                 }
                 await Web.EnsureCoreWebView2Async(_sharedEnv);
             }
             catch (Exception ex)
             {
-                Logger.Error(ex, "WebView2 runtime unavailable");
+                Logger.Error(ex, "WebView2 failed to start");
                 _api?.Dialogs?.ShowErrorMessage(
-                    "The WebView2 runtime is not installed, so video playback is unavailable.\n\n" +
-                    "Install the Microsoft Edge WebView2 Evergreen runtime, then try again.",
+                    ex is WebView2RuntimeNotFoundException
+                        ? "The WebView2 runtime is not installed, so video playback is unavailable.\n\n" +
+                          "Install the Microsoft Edge WebView2 Evergreen runtime, then try again."
+                        : "The video player could not start.\n\n" + ex.Message +
+                          "\n\nRestart Playnite and try again. If it keeps happening, report it with Playnite's extensions.log.",
                     "FullReel");
                 window?.Close();
                 return;

@@ -5,7 +5,7 @@ Packages:
     ReleaseDate: 2026-12-31
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.3/FullReel-1_0_3.pext'
     Changelog:
-      - '[Improved] Placeholder: 1.0.3 in development.'
+      - '[Fixed] Videos could fail to open with a WebView2 error, even with WebView2 installed.'
   - Version: 1.0.2
     RequiredApiVersion: 6.16.0
     ReleaseDate: 2026-12-06

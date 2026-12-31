@@ -259,6 +259,7 @@ namespace FullVid
 
             Window window = null;
             var player = new VideoPlayerDialog(_api, video, settings, bridge,
+                System.IO.Path.Combine(GetPluginUserDataPath(), Constants.WebViewFolderName),
                 onDownload: v =>
                 {
                     window?.Close();

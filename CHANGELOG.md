@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **Player failed with a WebView2 error when another part of Playnite used WebView2** (#1). Both shared one browser data folder with different options; FullReel now keeps its own. Other start failures no longer claim the runtime is missing.
 - **Third-party license notes were missing from the package.** The package script looked for the wrong file name; `NOTICE` now ships, and packaging fails without it.
 - **`FullVid.dll` reported version 0.0.0.0.** The DLL version now comes from `version.txt`.
 
