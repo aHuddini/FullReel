@@ -404,6 +404,21 @@ namespace FullVid.Dialogs
             _webReady = e.IsSuccess;
         }
 
+        // Well under a minute, the shortest delay Aniki Helper's screensaver offers.
+        private const int IdleResetSeconds = 20;
+        private DateTime _lastIdleReset = DateTime.MinValue;
+
+        // Watching without pressing anything looks idle, so a theme's screensaver would cover the video
+        // and take the controls. Called on each position change, so a paused video still lets it start.
+        private void HoldOffIdleScreen()
+        {
+            var now = DateTime.UtcNow;
+            if ((now - _lastIdleReset).TotalSeconds < IdleResetSeconds) return;
+            if (Window.GetWindow(this)?.IsActive != true) return;
+            _lastIdleReset = now;
+            IdleTimer.Reset();
+        }
+
         // Keyboard from inside the page ("key:<Key>"). Maps to the same PlayerAction dispatch as
         // the controller, so keys work regardless of where WebView2 focus is.
         private void OnWebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -445,6 +460,7 @@ namespace FullVid.Dialogs
                     {
                         _lastPos = pos;
                         _lastDur = dur;
+                        HoldOffIdleScreen();
                     }
                     return;
                 }

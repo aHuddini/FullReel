@@ -15,6 +15,7 @@
 
 - **Button hints ignored Playnite's confirm/cancel swap.** They always named A as confirm and B as close.
 - **Player failed with a WebView2 error when another part of Playnite used WebView2** (#1). Both shared one browser data folder with different options; FullReel now keeps its own. Other start failures no longer claim the runtime is missing.
+- **Aniki ReMake's screensaver started over a playing video** and took the controls. It only counts input as activity, so a playing video now counts too. Paused videos and the results list still let it start.
 - **Third-party license notes were missing from the package.** The package script looked for the wrong file name; `NOTICE` now ships, and packaging fails without it.
 - **`FullVid.dll` reported version 0.0.0.0.** The DLL version now comes from `version.txt`.
 
