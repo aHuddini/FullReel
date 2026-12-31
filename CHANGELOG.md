@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.3] - Unreleased
+## [1.0.3] - 2026-12-31
 
 ### Added
 
@@ -10,7 +10,7 @@
 
 ### Changed
 
-- **FullReel follows the Aniki ReMake theme's colour pack** in Fullscreen: background, text, selected row, tabs and button hints. Colours that would be unreadable on a pack fall back to readable ones.
+- **Full support for Aniki ReMake's colour themes** in Fullscreen: background, text, selected row, tabs and button hints match the one in use. Unreadable combinations fall back to readable colours.
 - **Downloading from the results list returns to the list** instead of closing FullReel, as it already did from the player.
 - **Button hints show one device at a time.** The results window and player list controller buttons or keyboard keys, switching as soon as the other is used.
 
@@ -18,7 +18,7 @@
 
 - **Button hints ignored Playnite's confirm/cancel swap.** They always named A as confirm and B as close.
 - **Player failed with a WebView2 error when another part of Playnite used WebView2** (#1). Both shared one browser data folder with different options; FullReel now keeps its own. Other start failures no longer claim the runtime is missing.
-- **Aniki ReMake's screensaver started over a playing video** and took the controls. It only counts input as activity, so a playing video now counts too. Paused videos and the results list still let it start.
+- **Screensavers started over a playing video** and took the controls. They only count input as activity, so a playing video now counts too.
 - **Downloads replaced a game's existing trailer without asking.** FullReel now asks first, with No selected. Choosing No in the player keeps the video open.
 - **Controller presses during a download also reached the results behind it**, so cancelling with B closed them too.
 - **Clicks and taps did nothing in the results window with Playnite's Hide Mouse Cursor on.** That setting also turns off mouse input for Playnite's Fullscreen windows; FullReel's now accept it.

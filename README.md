@@ -20,16 +20,20 @@ Built with the help of Claude Code and Cursor IDE
 
 ---
 
-## What's New - v1.0.2
+## What's New - v1.0.3
 
 ### Added
-- **Resume where you left off.** Reopening a video picks up where you closed it.
-- **FullReel in the Fullscreen game menu**, right below Play.
-- **Recently watched sidebar** beside the search results.
+- **Touch and mouse support** in the results and the player.
+- **Skip a minute** with LT/RT or PgUp/PgDn.
 
 ### Changed
-- **Settings reorganised** into groups on a side rail, matching UniPlaySong.
-- **B in the player goes back** to the search results.
+- **Full support for Aniki ReMake colour themes** in Fullscreen.
+- **Stays open after a download**, back in the search results.
+- **Button hints** show only the device you're using.
+
+### Fixed
+- **Videos failing to open** with a WebView2 error.
+- **Downloads ask** before replacing a game's trailer.
 
 ---
 

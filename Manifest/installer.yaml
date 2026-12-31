@@ -5,16 +5,16 @@ Packages:
     ReleaseDate: 2026-12-31
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.3/FullReel-1_0_3.pext'
     Changelog:
+      - 'Happy New Year! This is FullReel''s New Year''s release.'
+      - '[New Feature] Touch and mouse support in the results and the player.'
       - '[New Feature] LT and RT skip back and forward one minute in the player.'
-      - '[New Feature] Touch and mouse support: tap a video to watch it, then tap to pause, double-tap to seek or use the button hints.'
       - '[Fixed] Videos could fail to open with a WebView2 error, even with WebView2 installed.'
-      - '[Fixed] The Aniki ReMake screensaver no longer starts while a video is playing.'
-      - '[Fixed] Button hints now match Playnite''s confirm/cancel swap setting.'
       - '[Fixed] Downloading a trailer now asks before replacing one the game already has.'
-      - '[Fixed] Category tabs ignored taps and clicks when Playnite''s Hide Mouse Cursor setting was on.'
+      - '[Fixed] Screensavers no longer start while a video is playing.'
+      - '[Fixed] Button hints now match Playnite''s confirm/cancel swap setting.'
+      - '[Improved] Full support for Aniki ReMake colour themes: FullReel takes on the colours of whichever one you use.'
       - '[Improved] FullReel stays open after a download, so you can keep browsing.'
       - '[Improved] Button hints show only the controller or the keyboard, whichever you are using.'
-      - '[Improved] FullReel matches your colour pack in the Aniki ReMake theme.'
   - Version: 1.0.2
     RequiredApiVersion: 6.16.0
     ReleaseDate: 2026-12-06
