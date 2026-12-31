@@ -77,19 +77,19 @@ if (Test-Path $extensionYamlPath) {
 
 Write-Host "Copying extension files..." -ForegroundColor Yellow
 
-# Copy core files (extension.yaml + icon.png required; LICENSE/NOTICES optional)
+# Copy core files (all required, checked below)
 $coreFiles = @(
     "extension.yaml",
     "icon.png",
     "LICENSE",
-    "NOTICES.txt"
+    "NOTICE"
 )
 foreach ($file in $coreFiles) {
     if (Test-Path $file) {
         Copy-Item $file -Destination $packageDir -Force
         Write-Host "  Copied file: $file" -ForegroundColor Gray
     } else {
-        Write-Host "  WARNING: $file not found (optional)" -ForegroundColor Yellow
+        Write-Host "  WARNING: $file not found" -ForegroundColor Yellow
     }
 }
 
@@ -137,6 +137,8 @@ $requiredRelative = @(
     "FullVid.dll",
     "extension.yaml",
     "icon.png",
+    "LICENSE",
+    "NOTICE",
     "runtimes\win-x86\native\WebView2Loader.dll"
 )
 foreach ($rel in $requiredRelative) {
