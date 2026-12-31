@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3] - Unreleased
+
+### Fixed
+
+- **Third-party license notes were missing from the package.** The package script looked for the wrong file name; `NOTICE` now ships, and packaging fails without it.
+- **`FullVid.dll` reported version 0.0.0.0.** The DLL version now comes from `version.txt`.
+
 ## [1.0.2] - 2026-12-06
 
 ### Added
