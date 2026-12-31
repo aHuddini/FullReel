@@ -246,7 +246,28 @@ namespace FullVid.Dialogs
 
             PerfBar.Visibility = _frosted ? Visibility.Collapsed : Visibility.Visible;
             PerfBarRow.Height = _frosted ? new GridLength(0) : GridLength.Auto;
+            UpdateHints();
+        }
 
+        // Device the legend currently shows; null = redraw.
+        private bool? _hintsOnController;
+
+        private bool OnController => GetRouter()?.InputDevice.OnController ?? false;
+
+        // Redraws the legend when the user moves between controller and keyboard.
+        private void UpdateHints()
+        {
+            if (_hintsOnController == OnController) return;
+            _hintsOnController = OnController;
+            var hints = ControlHints.Player(OnController, _swapAB);
+            ControlHints.Show(HintLine, hints);
+            if (_frosted) Script("if(window.fvSetLegend)fvSetLegend(" + Newtonsoft.Json.JsonConvert.ToString(PlayerPage.BuildLegend(hints)) + ");");
+        }
+
+        private void NoteKeyPressed()
+        {
+            GetRouter()?.InputDevice.KeyPressed(DateTime.Now);
+            UpdateHints();
         }
 
         // Virtual origin for our hosted player page. A real https host name is what makes
@@ -263,7 +284,7 @@ namespace FullVid.Dialogs
 
             var style = _settings?.PlayerBarStyle ?? PlayerBarStyle.MinimalGlass;
             var html = PlayerPage.BuildPlayerHtml(_video?.Id ?? string.Empty, _video?.Title ?? string.Empty,
-                style, _frosted, _settings?.KeepBarOverBlack != false, (int)_startAt);
+                style, _frosted, _settings?.KeepBarOverBlack != false, ControlHints.Player(OnController, _swapAB), (int)_startAt);
             var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(html));
             var env = Web.CoreWebView2.Environment;
             e.Response = env.CreateWebResourceResponse(stream, 200, "OK", "Content-Type: text/html; charset=utf-8");
@@ -384,6 +405,8 @@ namespace FullVid.Dialogs
                 if (msg == "ready")
                 {
                     _playerReady = true;
+                    _hintsOnController = null; // a switch while the page loaded never reached it
+                    UpdateHints();
                     _dlog?.Debug($"[Player] YT ready (pending={_pendingAction?.ToString() ?? "none"})");
                     // The player is live now; make sure the web view actually has keyboard focus
                     // (initial focus can miss before the content is rendered), then replay any press
@@ -417,6 +440,7 @@ namespace FullVid.Dialogs
                     return;
                 }
                 if (string.IsNullOrEmpty(msg) || !msg.StartsWith("key:")) return;
+                NoteKeyPressed();
                 var key = msg.Substring(4);
                 PlayerAction action;
                 switch (key)
@@ -447,6 +471,7 @@ namespace FullVid.Dialogs
         // same deduped dispatch.
         private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
+            NoteKeyPressed();
             PlayerAction action;
             switch (e.Key)
             {
@@ -509,6 +534,7 @@ namespace FullVid.Dialogs
         {
             try
             {
+                UpdateHints();
                 // Through the SAME dedupe as the key paths — Playnite Fullscreen synthesizes
                 // arrow keys from D-pad, so this press's key twin lands there within ms.
                 DispatchKeyboardAction(Decide(button, _swapAB));

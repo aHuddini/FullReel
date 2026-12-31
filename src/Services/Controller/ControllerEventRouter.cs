@@ -33,9 +33,13 @@ namespace FullVid.Services.Controller
         // off the observed twin arrivals (+4ms / +34ms after close in FullReel.log).
         public const int PostCloseSuppressMs = 100;
 
-        public ControllerEventRouter(Common.FileLogger fileLogger = null)
+        // Shared by all dialogs, so one opened with the controller starts on controller hints.
+        public InputDeviceTracker InputDevice { get; }
+
+        public ControllerEventRouter(Common.FileLogger fileLogger = null, bool startOnController = false)
         {
             _fileLogger = fileLogger;
+            InputDevice = new InputDeviceTracker(startOnController);
         }
 
         // True when a dialog is actively receiving controller input (don't intercept A/B for play-on-select)
@@ -94,6 +98,7 @@ namespace FullVid.Services.Controller
 
         public void HandleButtonPressed(ControllerInput button)
         {
+            InputDevice.ControllerPressed(DateTime.Now);
             var receiver = ResolvePressReceiver(DateTime.Now);
             // Per-press trace: proves whether SDK controller events arrive while a dialog is up
             // (dead-input triage — distinguishes "Playnite never delivered" from "we dropped it").

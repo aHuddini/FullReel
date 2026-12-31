@@ -14,6 +14,11 @@
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <SolidColorBrush x:Key="HintKey" Color="#B39DDB"/>
+            <SolidColorBrush x:Key="HintLeave" Color="#EF9A9A"/>
+            <SolidColorBrush x:Key="HintText" Color="#F5F5F5"/>
+            <SolidColorBrush x:Key="HintSeparator" Color="#66FFFFFF"/>
+
             <!-- Result card container: highlights on selection for controller navigation. -->
             <Style x:Key="ResultCardStyle" TargetType="ListBoxItem" BasedOn="{StaticResource MaterialDesignListBoxItem}">
                 <Setter Property="Margin" Value="4"/>
@@ -79,19 +84,7 @@
             <Border.Effect>
                 <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="0" Opacity="0.5"/>
             </Border.Effect>
-            <TextBlock FontSize="14" TextAlignment="Center" TextWrapping="Wrap">
-                <Run Text="A / Enter" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Watch" Foreground="#F5F5F5"/>
-                <Run Text="   •   " Foreground="#66FFFFFF"/>
-                <Run Text="Y / D" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Download" Foreground="#F5F5F5"/>
-                <Run Text="   •   " Foreground="#66FFFFFF"/>
-                <Run Text="D-Pad / Arrows" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Navigate" Foreground="#F5F5F5"/>
-                <Run Text="   •   " Foreground="#66FFFFFF"/>
-                <Run Text="LB / RB · Q / E" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Category" Foreground="#F5F5F5"/>
-                <!-- Filled in by code once the sidebar exists. --><Run x:Name="RecentHintSep" Foreground="#66FFFFFF"/>
-                <Run x:Name="RecentHintKey" Foreground="#B39DDB" FontWeight="Bold"/><Run x:Name="RecentHintLabel" Foreground="#F5F5F5"/>
-                <Run Text="   •   " Foreground="#66FFFFFF"/>
-                <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Close" Foreground="#F5F5F5"/>
-            </TextBlock>
+            <TextBlock Name="HintLine" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
         </Border>
 
         <!-- Category tabs (mouse-clickable; LB/RB and Q/E cycle). Populated + styled in code-behind. -->

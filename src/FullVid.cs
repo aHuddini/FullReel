@@ -69,7 +69,7 @@ namespace FullVid
             // debug logging was ALWAYS on, spamming FullReel.log (every controller press) for all
             // users and making the "Enable debug logging" checkbox a no-op.
             _fileLogger.IsDebugEnabled = () => _settingsViewModel?.Settings?.EnableDebugLogging == true;
-            _controllerRouter = new ControllerEventRouter(_fileLogger);
+            _controllerRouter = new ControllerEventRouter(_fileLogger, startOnController: IsFullscreen);
             _history = new WatchHistory(System.IO.Path.Combine(GetPluginUserDataPath(), Constants.HistoryFileName));
 
             if (IsFullscreen)

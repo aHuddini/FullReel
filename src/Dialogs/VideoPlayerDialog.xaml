@@ -15,26 +15,10 @@
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Shared controls legend. x:Shared=False so the same markup can back both bar
-                 styles (a FrameworkElement can't have two parents). -->
-            <TextBlock x:Key="HintText" x:Shared="False"
-                       FontSize="14" TextAlignment="Center" TextWrapping="Wrap">
-                <Run Text="A / Space" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Play" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="◄ ►" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Seek" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="▲ ▼" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Vol" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="LB / Q" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Quality" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="Y / D" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Save" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="Select / F" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Fullscreen" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="RB / P" Foreground="#B39DDB" FontWeight="Bold"/><Run Text=" Hide UI" Foreground="#F5F5F5"/>
-                <Run Text=" • " Foreground="#66FFFFFF"/>
-                <Run Text="B / Esc" Foreground="#EF9A9A" FontWeight="Bold"/><Run Text=" Back" Foreground="#F5F5F5"/>
-            </TextBlock>
+            <SolidColorBrush x:Key="HintKey" Color="#B39DDB"/>
+            <SolidColorBrush x:Key="HintLeave" Color="#EF9A9A"/>
+            <SolidColorBrush x:Key="HintText" Color="#F5F5F5"/>
+            <SolidColorBrush x:Key="HintSeparator" Color="#66FFFFFF"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -63,7 +47,7 @@
         <Border x:Name="PerfBar" Grid.Row="1"
                 Background="#5C1A1A1A" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0"
                 Padding="0,11,0,11" Visibility="Collapsed">
-            <ContentControl Content="{StaticResource HintText}"/>
+            <TextBlock x:Name="HintLine" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
         </Border>
     </Grid>
 </UserControl>

@@ -238,6 +238,7 @@ namespace FullVid.Dialogs
 
             EnsureSidebar(recenter: true);
             GetRouter()?.Register(this);
+            UpdateHints();
         }
 
         private void OnDialogUnloaded(object sender, RoutedEventArgs e)
@@ -251,6 +252,9 @@ namespace FullVid.Dialogs
         // on a list is expected; the XInput+WPF double-fire that needs gating is D-pad only.
         private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
+            GetRouter()?.InputDevice.KeyPressed(DateTime.Now);
+            UpdateHints();
+
             DialogAction action;
             switch (e.Key)
             {
@@ -271,6 +275,9 @@ namespace FullVid.Dialogs
             DispatchAction(action, keyboard: true);
         }
 
+        private void UpdateHints() => ControlHints.Show(HintLine, ControlHints.Results(
+            GetRouter()?.InputDevice.OnController ?? false, _swapAB, hasRecent: _sidePanel != null));
+
         private ControllerEventRouter GetRouter()
         {
             if (Application.Current?.Properties?.Contains(DialogHelper.PluginPropertyKey) == true)
@@ -285,6 +292,7 @@ namespace FullVid.Dialogs
         {
             try
             {
+                UpdateHints();
                 var action = Decide(button, ActiveList.SelectedIndex, ActiveRows.Count, _swapAB);
                 DispatchAction(action, keyboard: false);
             }
@@ -400,9 +408,6 @@ namespace FullVid.Dialogs
             (RecentPanel.Parent as Panel)?.Children.Remove(RecentPanel);
             RecentPanel.Visibility = Visibility.Visible;
             _sidePanel = DockedSidePanel.Attach(host, RecentPanel, Resources, recenter);
-            RecentHintSep.Text = "   •   ";
-            RecentHintKey.Text = "◄ ►";
-            RecentHintLabel.Text = " Recent";
         }
 
         // Back from the player: retag the cards and reload the sidebar from the updated history.
@@ -427,6 +432,7 @@ namespace FullVid.Dialogs
 
             _sidePanel?.Show();
             EnsureSidebar(recenter: false);
+            UpdateHints(); // the device may have changed in the player
             FocusActive();
         }
 

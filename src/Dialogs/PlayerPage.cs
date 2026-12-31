@@ -41,7 +41,8 @@ namespace FullVid.Dialogs
         // Builds the hosted player page. In every glass style the controls-hint legend is an
         // in-page overlay with backdrop-filter — Chromium blurs the live video on the GPU, no WPF.
         // GradientFade adds extra bottom padding on the top bar so the gradient has room to fade.
-        internal static string BuildPlayerHtml(string videoId, string title, PlayerBarStyle style, bool frostedBar, bool keepBarOverBlack, int startSeconds = 0)
+        internal static string BuildPlayerHtml(string videoId, string title, PlayerBarStyle style, bool frostedBar, bool keepBarOverBlack,
+            System.Collections.Generic.IReadOnlyList<ControlHint> hints, int startSeconds = 0)
         {
             var safeId = System.Text.RegularExpressions.Regex.Replace(videoId ?? string.Empty, "[^A-Za-z0-9_-]", "");
 
@@ -130,23 +131,13 @@ namespace FullVid.Dialogs
 
             // Legend: controls centered, "current / total" at the far right; grid keeps the
             // legend truly centered regardless of the time width.
-            const string sep = "<span class=\"fvsep\">&nbsp;•&nbsp;</span>";
-            // Terse labels to fit more controls in the bar's real estate. Quality (LB/Q) added.
-            const string legend =
-                "<b class=\"fvkey\">A / Space</b> Play" + sep +
-                "<b class=\"fvkey\">◄ ►</b> Seek" + sep +
-                "<b class=\"fvkey\">▲ ▼</b> Vol" + sep +
-                "<b class=\"fvkey\">LB / Q</b> Quality" + sep +
-                "<b class=\"fvkey\">Y / D</b> Save" + sep +
-                "<b class=\"fvkey\">Select / F</b> Fullscreen" + sep +
-                "<b class=\"fvkey\">RB / P</b> Hide UI" + sep +
-                "<b class=\"fvkey-close\">B / Esc</b> Back";
+            var legend = BuildLegend(hints);
 
             var bottomBar = !frostedBar ? "" :
                 "<div id=\"bbar\" class=\"fvbar fvbar-bottom\">" +
                 // Pill: live playing-resolution label; click cycles quality auto→720→…→2160.
                 "<span class=\"fvleft\"><span id=\"qual\" class=\"fvpill\" title=\"Click: change quality\"></span></span>" +
-                "<span class=\"fvlegend\">" + legend + "</span>" +
+                "<span id=\"legend\" class=\"fvlegend\">" + legend + "</span>" +
                 "<span class=\"fvtime\"><span id=\"cur\">0:00</span> / <span id=\"tot\">0:00</span></span>" +
                 "</div>";
 
@@ -207,6 +198,8 @@ namespace FullVid.Dialogs
                 "if(_tt)clearTimeout(_tt);_tt=setTimeout(function(){_set('tbar',0,'-');},4000);" +
                 "if(fvBottomAuto){if(_tb)clearTimeout(_tb);_tb=setTimeout(function(){_set('bbar',0,'');},4000);}};" +
                 "window.fvShowTop=window.fvShow;" +
+                // C# swaps the legend when the user moves between controller and keyboard.
+                "window.fvSetLegend=function(h){var e=document.getElementById('legend');if(e)e.innerHTML=h;};" +
                 // Quality label: the embed-side script (BuildEmbedScript) posts {fvq:'1080p'} from
                 // inside the iframe on every adaptive resolution switch; only YouTube frames are
                 // accepted and only the expected string shape is rendered.
@@ -259,6 +252,10 @@ namespace FullVid.Dialogs
                 "e.stopPropagation();try{chrome.webview.postMessage('key:'+e.key);}catch(x){}}},true);" +
                 "</script></body></html>";
         }
+
+        internal static string BuildLegend(System.Collections.Generic.IEnumerable<ControlHint> hints) =>
+            string.Join("<span class=\"fvsep\">&nbsp;•&nbsp;</span>", System.Linq.Enumerable.Select(hints, h =>
+                "<b class=\"" + (h.Leaves ? "fvkey-close" : "fvkey") + "\">" + h.Key + "</b> " + h.Label));
 
         // Script injected into every child document; runs only inside YouTube embed frames.
         // Two jobs: (1) report the ACTUAL playing resolution (video.videoHeight — standard API,
