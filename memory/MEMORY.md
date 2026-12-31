@@ -5,7 +5,7 @@
 - C#, .NET Framework 4.6.2, WPF, Playnite SDK 6.16.0, AnyCPU (Playnite host is 32-bit).
 - **Sibling project to UniPlaySong** at `C:\Projects\UniPSound\FullVid\` (UPS is at `..\UniPlaySong\`).
 - **Design spec:** `docs/superpowers/specs/2026-07-15-fullvid-design.md` (approved).
-- **Status:** shipped. 1.0.0 (2026-07-19), 1.0.1 (2026-08-26). Betas tagged `X.Y.Z-beta[N]`.
+- **Status:** shipped. 1.0.0 (2026-07-19), 1.0.1 (2026-08-26), 1.0.2 (2026-12-06). Betas tagged `X.Y.Z-beta[N]`.
 - **Planned:** [search any video, Desktop sidebar + Fullscreen](project_future_free_search.md) — not started.
 
 ## Build / release workflow
@@ -42,7 +42,6 @@
 - [README must be terse](feedback_readme_terse.md) — What's New = short bullets, detail in CHANGELOG.
 - [Ponytail scope + validation](feedback_ponytail_scope.md).
 - [Verify CLI flags against the actual binary](feedback_verify_cli_flags.md) — run `--help` against the installed yt-dlp/ffmpeg, never trust memory.
-- [Never push to an archive remote](feedback_never_push_archive.md).
 
 ## WebView2CompositionControl Internals (verified by decompiling Microsoft.Web.WebView2.Wpf.dll)
 - Renders via Windows.Graphics.Capture (Direct3D11CaptureFramePool) → D3DImage → internal WPF Image. The video IS a WPF ImageSource — overlays compose normally, no airspace (unlike the plain HwndHost WebView2).
