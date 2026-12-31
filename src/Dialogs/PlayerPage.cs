@@ -68,9 +68,9 @@ namespace FullVid.Dialogs
                 // #mouseshield: a transparent layer OVER the video iframe that swallows mouse
                 // events, so the cursor sitting over the player never reaches YouTube's embed and
                 // its hover/tooltip UI never appears. Sits below the control bars (lower z) so the
-                // quality pill still gets clicks; the player is controller/keyboard driven so the
-                // video needs no mouse interaction.
+                // hints and quality pill still get clicks. Clicks and taps on it play, pause and seek.
                 "#mouseshield{position:fixed;inset:0;z-index:2147483645}" +
+                "html{touch-action:none;user-select:none}" +
                 // #p (the YT iframe) is a centered 16:9 COVER block. Cover sizing keeps real video
                 // under every edge; the overflow sliver is cropped.
                 // keepBarOverBlack ON: +4px on BOTH axes so the video box never EXACTLY matches the
@@ -84,7 +84,7 @@ namespace FullVid.Dialogs
                 (keepBarOverBlack
                     ? "width:calc(max(100vw,177.7778vh) + 4px);height:calc(max(100vh,56.25vw) + 4px)}"
                     : "width:max(100vw,177.7778vh);height:max(100vh,56.25vw)}") +
-                // Shared bar glass. pointer-events:none = display-only; all input stays in C#.
+                // Shared bar glass. The bottom bar takes clicks, so missing a hint doesn't pause the video.
                 ".fvbar{position:fixed;left:0;right:0;z-index:2147483647;pointer-events:none;" +
                 "box-sizing:border-box;color:#F5F5F5;" +
                 "backdrop-filter:blur(" + blur + "px) saturate(1.2);" +
@@ -94,7 +94,7 @@ namespace FullVid.Dialogs
                 "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" +
                 "background:" + topBg + ";border-bottom:" + topBorder + "}" +
                 ".fvbar-bottom{bottom:0;padding:" + botPad + ";font:14px 'Segoe UI',sans-serif;" +
-                "background:" + botBg + ";border-top:" + botBorder + ";" +
+                "background:" + botBg + ";border-top:" + botBorder + ";pointer-events:auto;" +
                 // Fixed content-row height so nothing that appears after load (the quality pill,
                 // the ticking time) can grow the row and shift the bar up a pixel. 21px = the
                 // tallest cell (the pill: 11px text + 2px*2 pad + 1px*2 border).
@@ -110,6 +110,8 @@ namespace FullVid.Dialogs
                 "letter-spacing:.3px;" + pillCss + "}" +
                 "#qual:empty{visibility:hidden}" +
                 ".fvlegend{text-align:center}" +
+                // Padding on inline text widens the touch target to the bar's height without moving anything.
+                ".fvtap{cursor:pointer;padding:13px 4px;margin:0 -4px}" +
                 ".fvsep{color:rgba(255,255,255,.4)}" +
                 ".fvkey{color:" + keyColor + "}.fvkey-close{color:#EF9A9A}" +
                 ".fvtime{text-align:right;font:600 12px 'Segoe UI',sans-serif;color:#BBB;padding-right:6px}";
@@ -228,7 +230,21 @@ namespace FullVid.Dialogs
                 "if(window.fvShow)fvShow();}catch(x){}};" +
                 "document.addEventListener('click',function(e){try{" +
                 "if(e.target&&e.target.id==='qual')fvCycleQuality();" +
+                "else if(e.target&&e.target.id==='mouseshield')_tapVideo(e.clientX/innerWidth);" +
+                "else{var h=e.target&&e.target.closest&&e.target.closest('.fvtap');if(h)_tap(h.dataset.a);}" +
                 "}catch(x){}});" +
+                "document.addEventListener('contextmenu',function(e){e.preventDefault();});" +
+                // C# runs the named action, exactly as for a button press.
+                "function _tap(a){try{chrome.webview.postMessage('tap:'+a);}catch(x){}}" +
+                // Middle of the video: play/pause at once. Outer thirds: wait to see whether a second tap
+                // makes it a seek; every further quick tap seeks again.
+                "var _side=0,_sideAt=0,_sideTimer=0;" +
+                "function _tapVideo(x){var side=x<1/3?-1:x>2/3?1:0,now=Date.now();" +
+                "var again=side&&side===_side&&now-_sideAt<350;" +
+                "clearTimeout(_sideTimer);_side=side;_sideAt=now;" +
+                "if(again)_tap(side<0?'SeekBackward':'SeekForward');" +
+                "else if(!side)_tap('PlayPause');" +
+                "else _sideTimer=setTimeout(function(){_tap('PlayPause');},350);}" +
                 // Progress ticker: update the current / total time labels ~2x/sec. Skips the DOM
                 // work while the bottom bar is hidden (fullscreen auto-hide) — the labels aren't
                 // visible then, so there's nothing to update.
@@ -257,7 +273,9 @@ namespace FullVid.Dialogs
 
         internal static string BuildLegend(System.Collections.Generic.IEnumerable<ControlHint> hints) =>
             string.Join("<span class=\"fvsep\">&nbsp;•&nbsp;</span>", System.Linq.Enumerable.Select(hints, h =>
-                "<b class=\"" + (h.Leaves ? "fvkey-close" : "fvkey") + "\">" + h.Key + "</b> " + h.Label));
+                string.Join(" ", System.Linq.Enumerable.Select(h.Parts(), p =>
+                    "<span class=\"fvtap\" data-a=\"" + p.Tap + "\"><b class=\"" + (h.Leaves ? "fvkey-close" : "fvkey") + "\">" + p.Key +
+                    "</b>" + (p.Label.Length > 0 ? " " + p.Label : "") + "</span>"))));
 
         // Script injected into every child document; runs only inside YouTube embed frames.
         // Two jobs: (1) report the ACTUAL playing resolution (video.videoHeight — standard API,

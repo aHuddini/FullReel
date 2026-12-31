@@ -6,6 +6,7 @@ Packages:
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.3/FullReel-1_0_3.pext'
     Changelog:
       - '[New Feature] LT and RT skip back and forward one minute in the player.'
+      - '[New Feature] Touch and mouse support: tap a video to watch it, then tap to pause, double-tap to seek or use the button hints.'
       - '[Fixed] Videos could fail to open with a WebView2 error, even with WebView2 installed.'
       - '[Fixed] The Aniki ReMake screensaver no longer starts while a video is playing.'
       - '[Fixed] Button hints now match Playnite''s confirm/cancel swap setting.'

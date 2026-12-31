@@ -49,6 +49,8 @@ Built with the help of Claude Code and Cursor IDE
 - **Fullscreen Player** - A borderless player that streams direct from YouTube. Autoplays on open, plays the best quality the source offers (1440p/4K when available; optional *Prefer 1080p first*), and uses a smooth direct-render path.
 - **Controller and Keyboard** - Both fully drive the player and results list (play/pause, seek, volume, fullscreen, screenshot, download, close), respecting Playnite's Swap Confirm/Cancel setting.
 - **Frosted-Glass UI** - Real backdrop-blur controls and an auto-hiding title bar over the live video, with 6 selectable bar styles (MinimalGlass default, plus FrostedBlur, HeavyFrost, TintedPurple, GradientFade, Performance) and a live preview in settings.
+- **Touch and Mouse** - Tap a video to watch it, tap it again to pause, double-tap the sides to seek. The button hints work as buttons.
+
 - **Trailer Downloads** - Save a video into the game's ExtraMetadataLoader folder as `VideoTrailer.mp4` (H.264 / AAC), so EML plays it as the game's trailer. Quality and cookies are configurable.
 - **UniPlaySong Integration** - Pauses [UniPlaySong](https://github.com/aHuddini/UniPlaySong)'s music while a video plays and resumes it on close. Does nothing if UniPlaySong isn't installed. On by default.
 - **Tool-Path Validation** - yt-dlp, ffmpeg, and deno path pickers in settings, each validated with a live status readout so a missing tool is caught before it breaks search or download.

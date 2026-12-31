@@ -46,8 +46,8 @@
         <!-- PERFORMANCE: plain strip in its own row below the video. Hidden in frosted mode. -->
         <Border x:Name="PerfBar" Grid.Row="1"
                 Background="#5C1A1A1A" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0"
-                Padding="0,11,0,11" Visibility="Collapsed">
-            <TextBlock x:Name="HintLine" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
+                Visibility="Collapsed">
+            <TextBlock x:Name="HintLine" Padding="0,11" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
         </Border>
     </Grid>
 </UserControl>

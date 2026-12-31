@@ -138,6 +138,13 @@ namespace FullVid.Dialogs
             RecentListBox.ItemsSource = _recentRows;
             if (_recentRows.Count > 0) RecentListBox.SelectedIndex = 0;
             MarkActiveColumn();
+            PlayOnTap(ResultsListBox);
+            PlayOnTap(RecentListBox);
+            ControlHints.OnTap(HintLine, name =>
+            {
+                Log("Tap: " + name);
+                if (Enum.TryParse(name, out DialogAction action)) DispatchAction(action, keyboard: false);
+            });
 
             Loaded += OnDialogLoaded;
             Unloaded += OnDialogUnloaded;
@@ -274,6 +281,40 @@ namespace FullVid.Dialogs
             e.Handled = true;
             DispatchAction(action, keyboard: true);
         }
+
+        // A finger rarely lifts exactly where it landed; further than this is a swipe, not a tap.
+        private const double TapSlop = 12;
+
+        // Click or tap a video to watch it. Touch arrives here too: WPF turns it into mouse events, and
+        // streaming apps such as Moonlight often send a tap as a mouse click in the first place.
+        private void PlayOnTap(ListBox list)
+        {
+            ListBoxItem pressed = null;
+            var at = new Point();
+
+            list.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                pressed = ItemsControl.ContainerFromElement(list, (DependencyObject)e.OriginalSource) as ListBoxItem;
+                at = e.GetPosition(list);
+                Log($"{(e.StylusDevice != null ? "Touch" : "Mouse")} press at {at.X:0},{at.Y:0} on {list.Name} -> " +
+                    (pressed == null ? "no video" : "video " + list.ItemContainerGenerator.IndexFromContainer(pressed)));
+            };
+            list.PreviewMouseLeftButtonUp += (s, e) =>
+            {
+                var item = pressed;
+                pressed = null;
+                var moved = e.GetPosition(list) - at;
+                Log($"Release, moved {moved.Length:0}");
+                if (item == null || moved.Length > TapSlop) return;
+
+                list.SelectedItem = item.DataContext;
+                SetColumn(recent: list == RecentListBox);
+                DispatchAction(DialogAction.Watch, keyboard: false);
+            };
+        }
+
+        private static void Log(string message) =>
+            (Application.Current?.Properties?[DialogHelper.PluginPropertyKey] as FullVid)?.GetFileLogger()?.Debug("[Results] " + message);
 
         private void UpdateHints() => ControlHints.Show(HintLine, ControlHints.Results(
             GetRouter()?.InputDevice.OnController ?? false, _swapAB, hasRecent: _sidePanel != null));

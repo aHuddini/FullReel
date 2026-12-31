@@ -28,6 +28,16 @@ namespace FullVid.Tests
             Assert.That(ControlHints.Results(false, true, false).Select(h => h.Key),
                 Is.EqualTo(ControlHints.Results(false, false, false).Select(h => h.Key)));
 
+        // Taps travel as names, so a hint that names no real action would silently do nothing.
+        [Test]
+        public void EveryHint_TapsToARealAction([Values] bool controller)
+        {
+            foreach (var tap in ControlHints.Results(controller, false, true).SelectMany(h => h.Parts()).Select(p => p.Tap))
+                Assert.That(Enum.TryParse(tap, out DialogAction a) && a != DialogAction.None, tap);
+            foreach (var tap in ControlHints.Player(controller, false).SelectMany(h => h.Parts()).Select(p => p.Tap))
+                Assert.That(Enum.TryParse(tap, out PlayerAction a) && a != PlayerAction.None, tap);
+        }
+
         // Playnite simulates a key press right after every controller press.
         [TestCase(5, true)]
         [TestCase(2000, false)]

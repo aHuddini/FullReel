@@ -5,6 +5,8 @@
 ### Added
 
 - **Skip a minute in the player** with LT/RT or PgUp/PgDn. Skips and 10-second seeks stop 2 seconds before the end instead of finishing the video.
+- **Click or tap controls in the player.** Tapping the video plays or pauses, and double-tapping the left or right third seeks 10 seconds. Button hints work as buttons in both windows.
+- **Click or tap a video to watch it** in the results and Recently watched. Clicking only selected it before, so playing needed a controller or keyboard.
 
 ### Changed
 

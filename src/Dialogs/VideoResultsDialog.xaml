@@ -97,12 +97,11 @@
                 BorderBrush="{DynamicResource PanelBorder}"
                 BorderThickness="0,1,0,1"
                 CornerRadius="4"
-                Padding="0,8,0,8"
                 Margin="0,0,0,12">
             <Border.Effect>
                 <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="0" Opacity="0.5"/>
             </Border.Effect>
-            <TextBlock Name="HintLine" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock Name="HintLine" Padding="0,8" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
         </Border>
 
         <!-- Category tabs (mouse-clickable; LB/RB and Q/E cycle). Populated + styled in code-behind. -->
@@ -141,6 +140,7 @@
                  ItemContainerStyle="{StaticResource ResultCardStyle}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.PanningMode="VerticalOnly"
                  KeyboardNavigation.DirectionalNavigation="None">
             <ListBox.ItemTemplate>
                 <DataTemplate>
@@ -225,6 +225,7 @@
                          ItemContainerStyle="{StaticResource RecentCardStyle}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.PanningMode="VerticalOnly"
                          KeyboardNavigation.DirectionalNavigation="None">
                     <ListBox.ItemTemplate>
                         <DataTemplate>

@@ -132,6 +132,7 @@ namespace FullVid.Dialogs
             try { _swapAB = api?.ApplicationSettings?.Fullscreen?.SwapConfirmCancelButtons ?? false; }
             catch { _swapAB = false; }
 
+            ControlHints.OnTap(HintLine, OnTap);
             Loaded += OnDialogLoaded;
             Unloaded += OnDialogUnloaded;
         }
@@ -464,6 +465,11 @@ namespace FullVid.Dialogs
                     }
                     return;
                 }
+                if (msg != null && msg.StartsWith("tap:"))
+                {
+                    OnTap(msg.Substring(4));
+                    return;
+                }
                 if (string.IsNullOrEmpty(msg) || !msg.StartsWith("key:")) return;
                 NoteKeyPressed();
                 var key = msg.Substring(4);
@@ -492,6 +498,14 @@ namespace FullVid.Dialogs
             {
                 Logger.Error(ex, "Error handling web-message key in VideoPlayerDialog");
             }
+        }
+
+        // A click or tap on the video or a button hint. Skips the dedupe below: unlike a button press it
+        // arrives once, and quick repeats are meant.
+        private void OnTap(string name)
+        {
+            _dlog?.Debug("[Player] Tap: " + name);
+            if (Enum.TryParse(name, out PlayerAction action)) DispatchAction(action);
         }
 
         // WPF-side keyboard (fires when focus is outside the web view — e.g. after alt-tab, or
