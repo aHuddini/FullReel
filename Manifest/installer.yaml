@@ -9,6 +9,7 @@ Packages:
       - '[Fixed] Videos could fail to open with a WebView2 error, even with WebView2 installed.'
       - '[Fixed] Button hints now match Playnite''s confirm/cancel swap setting.'
       - '[Improved] Button hints show only the controller or the keyboard, whichever you are using.'
+      - '[Improved] FullReel matches your colour pack in the Aniki ReMake theme.'
   - Version: 1.0.2
     RequiredApiVersion: 6.16.0
     ReleaseDate: 2026-12-06

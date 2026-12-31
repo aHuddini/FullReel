@@ -38,11 +38,13 @@ namespace FullVid.Dialogs
             }
         }
 
+        internal const string DefaultKeyColor = "#B39DDB";
+
         // Builds the hosted player page. In every glass style the controls-hint legend is an
         // in-page overlay with backdrop-filter — Chromium blurs the live video on the GPU, no WPF.
         // GradientFade adds extra bottom padding on the top bar so the gradient has room to fade.
         internal static string BuildPlayerHtml(string videoId, string title, PlayerBarStyle style, bool frostedBar, bool keepBarOverBlack,
-            System.Collections.Generic.IReadOnlyList<ControlHint> hints, int startSeconds = 0)
+            System.Collections.Generic.IReadOnlyList<ControlHint> hints, int startSeconds = 0, string keyColor = DefaultKeyColor)
         {
             var safeId = System.Text.RegularExpressions.Regex.Replace(videoId ?? string.Empty, "[^A-Za-z0-9_-]", "");
 
@@ -109,7 +111,7 @@ namespace FullVid.Dialogs
                 "#qual:empty{visibility:hidden}" +
                 ".fvlegend{text-align:center}" +
                 ".fvsep{color:rgba(255,255,255,.4)}" +
-                ".fvkey{color:#B39DDB}.fvkey-close{color:#EF9A9A}" +
+                ".fvkey{color:" + keyColor + "}.fvkey-close{color:#EF9A9A}" +
                 ".fvtime{text-align:right;font:600 12px 'Segoe UI',sans-serif;color:#BBB;padding-right:6px}";
 
             // Brand mark: the FullReel reel + play-triangle hub, inline SVG so it stays crisp at

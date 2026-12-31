@@ -108,9 +108,11 @@ namespace FullVid.Dialogs
             Action onClose,
             Action<int> onCategoryChanged,
             Func<string, string> tagFor = null,
-            IEnumerable<VideoResult> recent = null)
+            IEnumerable<VideoResult> recent = null,
+            AnikiPalette palette = null)
         {
             InitializeComponent();
+            palette?.ApplyTo(Resources);
 
             _api = api;
             _categories = categories;
@@ -181,9 +183,7 @@ namespace FullVid.Dialogs
                 if (CategoryTabs.Children[i] is TextBlock tb)
                 {
                     bool active = i == _categoryIndex;
-                    tb.Foreground = active
-                        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xB3, 0x9D, 0xDB))
-                        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x99, 0x99, 0x99));
+                    tb.SetResourceReference(TextBlock.ForegroundProperty, active ? "TabActive" : "TabIdle");
                     tb.FontWeight = active ? FontWeights.Bold : FontWeights.Normal;
                 }
             }

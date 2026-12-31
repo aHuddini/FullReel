@@ -33,7 +33,7 @@
 
 ## Controller Mapping (the UX goal — easy in, easy out)
 - Results dialog: dpad=navigate, A=watch, Y=download, B=close.
-- Player dialog: A=play/pause, B=close (instant, C#-handled), dpad L/R=seek ±10s, dpad U/D=volume, Y=download. Respect Playnite `SwapConfirmCancelButtons`.
+- Player dialog: A=play/pause, B=close (instant, C#-handled), dpad L/R=seek ±10s, LT/RT=skip ±60s, dpad U/D=volume, Y=download. Respect Playnite `SwapConfirmCancelButtons`.
 
 ## User Preferences (shared with UPS — general working style)
 - [Commit co-author format](feedback_commit_coauthor.md) — `Co-Authored-By: Claude`, no model/email.

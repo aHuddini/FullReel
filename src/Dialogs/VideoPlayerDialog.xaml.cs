@@ -49,6 +49,7 @@ namespace FullVid.Dialogs
         private readonly FullVidSettings _settings;
         private readonly UniPlaySongBridge _bridge;
         private readonly string _webDataFolder;
+        private readonly System.Windows.Media.Color? _accent; // button hints; null = FullReel's violet
         private readonly VideoResult _video;
         private readonly Action<VideoResult> _onDownload;
         private readonly bool _swapAB;
@@ -111,9 +112,12 @@ namespace FullVid.Dialogs
             string webDataFolder,
             Action<VideoResult> onDownload = null,
             double startAt = 0,
-            Action<double, double> onStopped = null)
+            Action<double, double> onStopped = null,
+            System.Windows.Media.Color? accent = null)
         {
             InitializeComponent();
+            _accent = accent;
+            if (accent.HasValue) Resources["HintKey"] = AnikiPalette.Brush(accent.Value);
 
             _api = api;
             _video = video;
@@ -288,7 +292,8 @@ namespace FullVid.Dialogs
 
             var style = _settings?.PlayerBarStyle ?? PlayerBarStyle.MinimalGlass;
             var html = PlayerPage.BuildPlayerHtml(_video?.Id ?? string.Empty, _video?.Title ?? string.Empty,
-                style, _frosted, _settings?.KeepBarOverBlack != false, ControlHints.Player(OnController, _swapAB), (int)_startAt);
+                style, _frosted, _settings?.KeepBarOverBlack != false, ControlHints.Player(OnController, _swapAB), (int)_startAt,
+                _accent.HasValue ? $"#{_accent.Value.R:X2}{_accent.Value.G:X2}{_accent.Value.B:X2}" : PlayerPage.DefaultKeyColor);
             var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(html));
             var env = Web.CoreWebView2.Environment;
             e.Response = env.CreateWebResourceResponse(stream, 200, "OK", "Content-Type: text/html; charset=utf-8");

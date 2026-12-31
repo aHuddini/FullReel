@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="720"
@@ -18,16 +19,33 @@
             <SolidColorBrush x:Key="HintLeave" Color="#EF9A9A"/>
             <SolidColorBrush x:Key="HintText" Color="#F5F5F5"/>
             <SolidColorBrush x:Key="HintSeparator" Color="#66FFFFFF"/>
+            <!-- FullReel's own colours. AnikiPalette replaces them under the Aniki theme. -->
+            <SolidColorBrush x:Key="CardText" Color="White"/>
+            <SolidColorBrush x:Key="CardSubText" Color="#BBBBBB"/>
+            <SolidColorBrush x:Key="CardSelected" Color="#2196F3"/>
+            <SolidColorBrush x:Key="CardSelectedBorder" Color="#1976D2"/>
+            <SolidColorBrush x:Key="CardInactive" Color="#332196F3"/>
+            <SolidColorBrush x:Key="CardInactiveBorder" Color="#552196F3"/>
+            <SolidColorBrush x:Key="TabActive" Color="#B39DDB"/>
+            <SolidColorBrush x:Key="TabIdle" Color="#999999"/>
+            <SolidColorBrush x:Key="TagText" Color="#7FD4F0"/>
+            <SolidColorBrush x:Key="PanelBackground" Color="#F2181818"/>
+            <SolidColorBrush x:Key="PanelBorder" Color="#33FFFFFF"/>
+            <SolidColorBrush x:Key="StripBackground" Color="#B0141414"/>
+            <SolidColorBrush x:Key="StatusBackground" Color="#E0141414"/>
+            <!-- Material Design's own wash over the selected row. -->
+            <sys:Boolean x:Key="CardWash">True</sys:Boolean>
 
             <!-- Result card container: highlights on selection for controller navigation. -->
             <Style x:Key="ResultCardStyle" TargetType="ListBoxItem" BasedOn="{StaticResource MaterialDesignListBoxItem}">
                 <Setter Property="Margin" Value="4"/>
                 <Setter Property="Padding" Value="8"/>
                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="materialDesign:ListBoxItemAssist.ShowSelection" Value="{DynamicResource CardWash}"/>
                 <Style.Triggers>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="#2196F3"/>
-                        <Setter Property="BorderBrush" Value="#1976D2"/>
+                        <Setter Property="Background" Value="{DynamicResource CardSelected}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource CardSelectedBorder}"/>
                         <Setter Property="BorderThickness" Value="3"/>
                     </Trigger>
                     <!-- The column you're not in keeps its place, dimmed, so A's target is never ambiguous. -->
@@ -36,8 +54,8 @@
                             <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
                             <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="inactive"/>
                         </MultiDataTrigger.Conditions>
-                        <Setter Property="Background" Value="#332196F3"/>
-                        <Setter Property="BorderBrush" Value="#552196F3"/>
+                        <Setter Property="Background" Value="{DynamicResource CardInactive}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource CardInactiveBorder}"/>
                         <Setter Property="BorderThickness" Value="1"/>
                     </MultiDataTrigger>
                 </Style.Triggers>
@@ -69,14 +87,14 @@
                        Text="FullReel"
                        FontSize="26"
                        FontWeight="Bold"
-                       Foreground="White"
+                       Foreground="{DynamicResource CardText}"
                        VerticalAlignment="Center"/>
         </StackPanel>
 
         <!-- Frosted-glass hint strip: translucent panel, accent keys, top highlight line. -->
         <Border Grid.Row="1"
-                Background="#B0141414"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource StripBackground}"
+                BorderBrush="{DynamicResource PanelBorder}"
                 BorderThickness="0,1,0,1"
                 CornerRadius="4"
                 Padding="0,8,0,8"
@@ -96,8 +114,8 @@
              Collapsed once results arrive. -->
         <Border Grid.Row="3"
                 Name="StatusCard"
-                Background="#E0141414"
-                BorderBrush="#40FFFFFF"
+                Background="{DynamicResource StatusBackground}"
+                BorderBrush="{DynamicResource PanelBorder}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="28,16"
@@ -109,7 +127,7 @@
             <TextBlock Name="StatusText"
                        FontSize="15"
                        FontWeight="SemiBold"
-                       Foreground="#F0F0F0"
+                       Foreground="{DynamicResource CardText}"
                        TextAlignment="Center"
                        TextWrapping="Wrap"
                        MaxWidth="520"
@@ -167,14 +185,14 @@
                         <!-- Title + channel + views -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource CardText}"
                                        FontSize="16"
                                        FontWeight="Bold"
                                        TextWrapping="Wrap"
                                        MaxHeight="48"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding SubLine}"
-                                       Foreground="#BBBBBB"
+                                       Foreground="{DynamicResource CardSubText}"
                                        FontSize="13"
                                        Margin="0,6,0,0"
                                        TextTrimming="CharacterEllipsis"/>
@@ -191,15 +209,15 @@
                 Visibility="Collapsed"
                 Width="276"
                 Margin="6,0,0,0"
-                Background="#F2181818"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource PanelBackground}"
+                BorderBrush="{DynamicResource PanelBorder}"
                 BorderThickness="1"
                 CornerRadius="6"
                 Padding="6">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top"
                            Text="Recently watched"
-                           Foreground="#B39DDB"
+                           Foreground="{DynamicResource TabActive}"
                            FontSize="14"
                            FontWeight="Bold"
                            Margin="6,2,0,6"/>
@@ -223,7 +241,7 @@
                                 </Grid>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}"
-                                               Foreground="White"
+                                               Foreground="{DynamicResource CardText}"
                                                FontSize="12.5"
                                                FontWeight="SemiBold"
                                                TextWrapping="Wrap"
@@ -231,7 +249,7 @@
                                                TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding Tag}"
                                                Visibility="{Binding TagVisibility}"
-                                               Foreground="#7FD4F0"
+                                               Foreground="{DynamicResource TagText}"
                                                FontSize="11.5"
                                                Margin="0,3,0,0"/>
                                 </StackPanel>

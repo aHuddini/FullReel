@@ -210,6 +210,7 @@ namespace FullVid
             Func<IEnumerable<VideoResult>> recentForGame = () =>
                 _history.ForGame(game.Id, RecentInSidebar).Select(e => e.ToResult());
 
+            var palette = AnikiPalette.Current(_api);
             dialog = new VideoResultsDialog(
                 _api,
                 categories,
@@ -233,9 +234,11 @@ namespace FullVid
                 onClose: () => window?.Close(),
                 onCategoryChanged: runSearch,
                 tagFor: id => _history.TagFor(id, settings.ResumeWhereLeftOff),
-                recent: recentForGame());
+                recent: recentForGame(),
+                palette: palette);
 
             window = DialogHelper.CreateFullscreenDialog(_api, dialog, "FullReel", 900, 640, IsFullscreen);
+            if (palette != null) window.Background = AnikiPalette.Brush(palette.Background);
             DialogHelper.AddFocusReturnHandler(window, _api, "FindVideos");
             window.Closed += (s, e) =>
             {
@@ -266,7 +269,8 @@ namespace FullVid
                     DownloadVideo(game, v);
                 },
                 startAt: settings.ResumeWhereLeftOff ? _history.ResumeAt(video.Id) ?? 0 : 0,
-                onStopped: (pos, dur) => _history.Record(game.Id, video, pos, dur, keepSpot: settings.ResumeWhereLeftOff));
+                onStopped: (pos, dur) => _history.Record(game.Id, video, pos, dur, keepSpot: settings.ResumeWhereLeftOff),
+                accent: AnikiPalette.Current(_api)?.PlayerAccent);
 
             // Borderless (no Playnite title bar) — the player draws its own glass top/bottom bars
             // in-page, so window chrome would just be a mismatched duplicate strip. 1280x720 =

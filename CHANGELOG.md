@@ -8,6 +8,7 @@
 
 ### Changed
 
+- **FullReel follows the Aniki ReMake theme's colour pack** in Fullscreen: background, text, selected row, tabs and button hints. Colours that would be unreadable on a pack fall back to readable ones.
 - **Button hints show one device at a time.** The results window and player list controller buttons or keyboard keys, switching as soon as the other is used.
 
 ### Fixed
