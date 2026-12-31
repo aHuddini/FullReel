@@ -19,6 +19,7 @@
 - **Aniki ReMake's screensaver started over a playing video** and took the controls. It only counts input as activity, so a playing video now counts too. Paused videos and the results list still let it start.
 - **Downloads replaced a game's existing trailer without asking.** FullReel now asks first, with No selected. Choosing No in the player keeps the video open.
 - **Controller presses during a download also reached the results behind it**, so cancelling with B closed them too.
+- **Clicks and taps did nothing in the results window with Playnite's Hide Mouse Cursor on.** That setting also turns off mouse input for Playnite's Fullscreen windows; FullReel's now accept it.
 - **Third-party license notes were missing from the package.** The package script looked for the wrong file name; `NOTICE` now ships, and packaging fails without it.
 - **`FullVid.dll` reported version 0.0.0.0.** The DLL version now comes from `version.txt`.
 

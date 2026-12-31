@@ -200,6 +200,9 @@ namespace FullVid.Common
             window.ShowInTaskbar = options.ShowInTaskbar;
             window.ResizeMode = options.CanResize ? ResizeMode.CanResize : ResizeMode.NoResize;
             window.Content = content;
+            // Playnite's Hide Mouse Cursor setting also makes its Fullscreen windows ignore clicks and taps.
+            // The cursor is hidden separately, so it stays hidden with this back on.
+            window.IsHitTestVisible = true;
 
             if (options.Topmost)
             {
