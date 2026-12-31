@@ -30,7 +30,6 @@ namespace FullVid.Common
         public static readonly Color DefaultDarkBackground = Color.FromRgb(33, 33, 33);
         public static readonly Color ToastSuccessBorderColor = Color.FromRgb(76, 175, 80);
         public static readonly Color ToastErrorBorderColor = Color.FromRgb(244, 67, 54);
-        private static readonly Color HintTextColor = Color.FromRgb(150, 150, 150);
         private static readonly Color ButtonUnselectedBg = Color.FromRgb(60, 60, 60);
         private static readonly Color ButtonUnselectedBorder = Color.FromRgb(100, 100, 100);
 
@@ -285,8 +284,20 @@ namespace FullVid.Common
             return null;
         }
 
+        // Keeps controller presses away from the FullReel window underneath while one of Playnite's own
+        // dialogs is up: Playnite reports every press to plugins, whichever window has focus.
+        public static void WithControllerBlocked(Action action)
+        {
+            var router = GetRouter();
+            var blocker = new ModalControllerReceiver(null);
+            router?.Register(blocker);
+            try { action(); }
+            finally { router?.Unregister(blocker); }
+        }
+
         // Shows a controller-friendly Yes/No dialog with XInput support. Returns true if Yes selected.
-        public static bool ShowControllerConfirmation(IPlayniteAPI playniteApi, string message, string title)
+        // Starts on No: it guards actions that destroy something.
+        public static bool ShowControllerConfirmation(IPlayniteAPI playniteApi, string message, string title, Window owner)
         {
             if (playniteApi == null) return false;
 
@@ -296,7 +307,8 @@ namespace FullVid.Common
                 Window window = null;
                 System.Windows.Controls.Button yesButton = null;
                 System.Windows.Controls.Button noButton = null;
-                int selectedIndex = 0; // 0 = Yes, 1 = No
+                int selectedIndex = 1; // 0 = Yes, 1 = No
+                var swapAB = playniteApi.ApplicationSettings?.Fullscreen?.SwapConfirmCancelButtons ?? false;
 
                 Action updateButtonStyles = () =>
                 {
@@ -314,7 +326,6 @@ namespace FullVid.Common
                 var grid = new System.Windows.Controls.Grid();
                 grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
                 grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
-                grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
 
                 var textBlock = new System.Windows.Controls.TextBlock
                 {
@@ -329,17 +340,6 @@ namespace FullVid.Common
                 };
                 System.Windows.Controls.Grid.SetRow(textBlock, 0);
                 grid.Children.Add(textBlock);
-
-                var hintText = new System.Windows.Controls.TextBlock
-                {
-                    Text = "D-Pad/Arrows: Select  •  A/Enter: Confirm  •  B/Esc: Cancel",
-                    FontSize = 12,
-                    Foreground = new SolidColorBrush(HintTextColor),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 5, 0, 10)
-                };
-                System.Windows.Controls.Grid.SetRow(hintText, 1);
-                grid.Children.Add(hintText);
 
                 var buttonPanel = new System.Windows.Controls.StackPanel
                 {
@@ -398,7 +398,7 @@ namespace FullVid.Common
                 buttonPanel.Children.Add(yesButton);
                 buttonPanel.Children.Add(noButton);
 
-                System.Windows.Controls.Grid.SetRow(buttonPanel, 2);
+                System.Windows.Controls.Grid.SetRow(buttonPanel, 1);
                 grid.Children.Add(buttonPanel);
 
                 updateButtonStyles();
@@ -406,20 +406,21 @@ namespace FullVid.Common
                 window = CreateDialog(playniteApi, grid, new DialogOptions
                 {
                     Title = title,
-                    Width = 650,
-                    Height = 400,
+                    Width = 560,
+                    Height = 260,
                     CanResize = false,
                     ShowMaximizeButton = false,
                     ShowMinimizeButton = false,
                     ApplyDarkBackground = true,
                     StartupLocation = WindowStartupLocation.CenterOwner,
-                    SetOwner = true
+                    SetOwner = owner == null
                 });
+                if (owner != null) window.Owner = owner;
 
-                // Focus Yes button on load so D-pad navigation works immediately
+                // Focus a button on load so D-pad navigation works immediately
                 window.ContentRendered += (s, e) =>
                 {
-                    yesButton.Focus();
+                    noButton.Focus();
                 };
 
                 // Handle keyboard input (Enter to confirm focused button, Escape to cancel)
@@ -450,12 +451,12 @@ namespace FullVid.Common
                 {
                     receiver = new ModalControllerReceiver(btn =>
                     {
-                        if (btn == ControllerInput.A)
+                        if (btn == (swapAB ? ControllerInput.B : ControllerInput.A))
                         {
                             result = selectedIndex == 0;
                             window?.Close();
                         }
-                        else if (btn == ControllerInput.B)
+                        else if (btn == (swapAB ? ControllerInput.A : ControllerInput.B))
                         {
                             result = false;
                             window?.Close();

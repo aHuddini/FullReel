@@ -206,7 +206,6 @@ namespace FullVid
                 bridge.Pause();
                 upsPaused = true;
             }
-            var handedOff = false; // true while a download continues the session
             Func<IEnumerable<VideoResult>> recentForGame = () =>
                 _history.ForGame(game.Id, RecentInSidebar).Select(e => e.ToResult());
 
@@ -224,13 +223,11 @@ namespace FullVid
                     WatchVideo(game, v, window, upsPaused ? null : new UniPlaySongBridge(new ProcessUriInvoker()));
                     dialog.ReturnFromPlayer(recentForGame());
                 })),
-                onDownload: v =>
+                // Runs over the results, which stay open. Deferred like onWatch.
+                onDownload: v => window?.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    handedOff = true;
-                    window?.Close();
-                    DownloadVideo(game, v);
-                    if (upsPaused) bridge.Resume(); // download done — session over
-                },
+                    if (ConfirmReplaceTrailer(game, window)) DownloadVideo(game, v);
+                })),
                 onClose: () => window?.Close(),
                 onCategoryChanged: runSearch,
                 tagFor: id => _history.TagFor(id, settings.ResumeWhereLeftOff),
@@ -243,9 +240,7 @@ namespace FullVid
             window.Closed += (s, e) =>
             {
                 cts?.Cancel();
-                // Resume only when the session truly ends here (B/Esc on the results). The
-                // download path resumes via its own completion instead.
-                if (upsPaused && !handedOff) bridge.Resume();
+                if (upsPaused) bridge.Resume();
             };
 
             runSearch(0); // initial category: Trailers
@@ -261,13 +256,17 @@ namespace FullVid
             var settings = _settingsViewModel.Settings;
 
             Window window = null;
+            VideoResult toDownload = null;
             var player = new VideoPlayerDialog(_api, video, settings, bridge,
                 System.IO.Path.Combine(GetPluginUserDataPath(), Constants.WebViewFolderName),
-                onDownload: v =>
+                // Asked before closing, so No keeps the video open. Deferred: the D key arrives inside a
+                // WebView2 event, which must not run a modal loop.
+                onDownload: v => window?.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    window?.Close();
-                    DownloadVideo(game, v);
-                },
+                    if (!ConfirmReplaceTrailer(game, window)) return;
+                    toDownload = v;
+                    window.Close();
+                })),
                 startAt: settings.ResumeWhereLeftOff ? _history.ResumeAt(video.Id) ?? 0 : 0,
                 onStopped: (pos, dur) => _history.Record(game.Id, video, pos, dur, keepSpot: settings.ResumeWhereLeftOff),
                 accent: AnikiPalette.Current(_api)?.PlayerAccent);
@@ -280,13 +279,24 @@ namespace FullVid
             // Desktop it would activate Playnite's main window over the results.
             if (owner != null) window.Owner = owner;
             window.ShowDialog();
+
+            if (toDownload != null) DownloadVideo(game, toDownload);
         }
+
+        // A download replaces the game's trailer for good, whoever put it there. True = go ahead.
+        private bool ConfirmReplaceTrailer(Game game, Window owner) =>
+            !System.IO.File.Exists(EmlPaths.GetVideoTrailerPath(_api.Paths.ConfigurationPath, game.Id))
+            || DialogHelper.ShowControllerConfirmation(_api,
+                "\"" + (game.Name ?? "This game") + "\" already has a trailer. Replace it?", "FullReel", owner);
 
         // Downloads the chosen video, transcodes it to EML's format, and lands it as the
         // game's VideoTrailer.mp4. Runs under a cancelable global-progress dialog (mirrors
         // FindVideos). On success, tells the user to re-select the game — EML has no
         // filewatcher; it re-scans the trailer folder only when the game selection changes.
-        private void DownloadVideo(Game game, VideoResult video)
+        private void DownloadVideo(Game game, VideoResult video) =>
+            DialogHelper.WithControllerBlocked(() => RunDownload(game, video));
+
+        private void RunDownload(Game game, VideoResult video)
         {
             var settings = _settingsViewModel.Settings;
             var service = new VideoDownloadService(
