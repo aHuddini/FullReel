@@ -5,6 +5,7 @@ Packages:
     ReleaseDate: 2026-12-31
     PackageUrl: 'https://github.com/aHuddini/FullReel/releases/download/1.0.3/FullReel-1_0_3.pext'
     Changelog:
+      - '[New Feature] LT and RT skip back and forward one minute in the player.'
       - '[Fixed] Videos could fail to open with a WebView2 error, even with WebView2 installed.'
       - '[Fixed] Button hints now match Playnite''s confirm/cancel swap setting.'
       - '[Improved] Button hints show only the controller or the keyboard, whichever you are using.'

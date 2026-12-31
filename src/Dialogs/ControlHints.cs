@@ -40,6 +40,7 @@ namespace FullVid.Dialogs
         {
             new ControlHint(controller ? Confirm(swapAB) : "Space", "Play"),
             new ControlHint("◄ ►", "Seek"),
+            new ControlHint(controller ? "LT RT" : "PgUp PgDn", "Skip 1 min"),
             new ControlHint("▲ ▼", "Volume"),
             new ControlHint(controller ? "LB" : "Q", "Quality"),
             new ControlHint(controller ? "Y" : "D", "Save"),

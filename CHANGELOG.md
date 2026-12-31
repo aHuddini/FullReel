@@ -2,6 +2,10 @@
 
 ## [1.0.3] - Unreleased
 
+### Added
+
+- **Skip a minute in the player** with LT/RT or PgUp/PgDn. Skips and 10-second seeks stop 2 seconds before the end instead of finishing the video.
+
 ### Changed
 
 - **Button hints show one device at a time.** The results window and player list controller buttons or keyboard keys, switching as soon as the other is used.

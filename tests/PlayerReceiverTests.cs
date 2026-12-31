@@ -30,6 +30,11 @@ namespace FullVid.Tests
         public void DPadLeft_ReturnsSeekBackward() =>
             Assert.That(VideoPlayerDialog.Decide(ControllerInput.DPadLeft, false), Is.EqualTo(PlayerAction.SeekBackward));
 
+        [TestCase(ControllerInput.TriggerRight, PlayerAction.SkipForward)]
+        [TestCase(ControllerInput.TriggerLeft, PlayerAction.SkipBackward)]
+        public void Triggers_SkipAMinute(ControllerInput button, PlayerAction action) =>
+            Assert.That(VideoPlayerDialog.Decide(button, false), Is.EqualTo(action));
+
         [Test]
         public void DPadUp_ReturnsVolumeUp() =>
             Assert.That(VideoPlayerDialog.Decide(ControllerInput.DPadUp, false), Is.EqualTo(PlayerAction.VolumeUp));

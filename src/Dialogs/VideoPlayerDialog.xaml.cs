@@ -19,6 +19,8 @@ namespace FullVid.Dialogs
         Close,
         SeekForward,
         SeekBackward,
+        SkipForward,       // RT / PgDn — a minute ahead
+        SkipBackward,      // LT / PgUp — a minute back
         VolumeUp,
         VolumeDown,
         Download,
@@ -89,6 +91,8 @@ namespace FullVid.Dialogs
             if (button == cancel) return PlayerAction.Close;
             if (button == ControllerInput.DPadRight) return PlayerAction.SeekForward;
             if (button == ControllerInput.DPadLeft) return PlayerAction.SeekBackward;
+            if (button == ControllerInput.TriggerRight) return PlayerAction.SkipForward;
+            if (button == ControllerInput.TriggerLeft) return PlayerAction.SkipBackward;
             if (button == ControllerInput.DPadUp) return PlayerAction.VolumeUp;
             if (button == ControllerInput.DPadDown) return PlayerAction.VolumeDown;
             if (button == ControllerInput.Y) return PlayerAction.Download;
@@ -449,6 +453,9 @@ namespace FullVid.Dialogs
                     case "k": case "K": action = PlayerAction.PlayPause; break;
                     case "ArrowRight": action = PlayerAction.SeekForward; break;
                     case "ArrowLeft":  action = PlayerAction.SeekBackward; break;
+                    // Same keys Playnite simulates for the triggers, so the two collapse into one skip.
+                    case "PageDown":   action = PlayerAction.SkipForward; break;
+                    case "PageUp":     action = PlayerAction.SkipBackward; break;
                     case "ArrowUp":    action = PlayerAction.VolumeUp; break;
                     case "ArrowDown":  action = PlayerAction.VolumeDown; break;
                     case "d": case "D": action = PlayerAction.Download; break;
@@ -480,6 +487,8 @@ namespace FullVid.Dialogs
                 case System.Windows.Input.Key.Escape: action = PlayerAction.Close; break;
                 case System.Windows.Input.Key.Right: action = PlayerAction.SeekForward; break;
                 case System.Windows.Input.Key.Left: action = PlayerAction.SeekBackward; break;
+                case System.Windows.Input.Key.PageDown: action = PlayerAction.SkipForward; break;
+                case System.Windows.Input.Key.PageUp: action = PlayerAction.SkipBackward; break;
                 case System.Windows.Input.Key.Up: action = PlayerAction.VolumeUp; break;
                 case System.Windows.Input.Key.Down: action = PlayerAction.VolumeDown; break;
                 case System.Windows.Input.Key.D: action = PlayerAction.Download; break;
@@ -569,10 +578,16 @@ namespace FullVid.Dialogs
                            "if(s===1){player.pauseVideo();}else{player.playVideo();}}");
                     break;
                 case PlayerAction.SeekForward:
-                    Script("if(window.player){player.seekTo(player.getCurrentTime()+10,true);}");
+                    Script(SeekScript(SeekSeconds));
                     break;
                 case PlayerAction.SeekBackward:
-                    Script("if(window.player){player.seekTo(Math.max(0,player.getCurrentTime()-10),true);}");
+                    Script(SeekScript(-SeekSeconds));
+                    break;
+                case PlayerAction.SkipForward:
+                    Script(SeekScript(SkipSeconds));
+                    break;
+                case PlayerAction.SkipBackward:
+                    Script(SeekScript(-SkipSeconds));
                     break;
                 case PlayerAction.VolumeUp:
                     Script("if(window.player){player.setVolume(Math.min(100,player.getVolume()+10));}");
@@ -602,6 +617,15 @@ namespace FullVid.Dialogs
                     break;
             }
         }
+
+        private const int SeekSeconds = 10;
+        private const int SkipSeconds = 60;
+
+        // Forward jumps stop 2s short of the end: overshooting would end the video on the spot and
+        // record it as watched. Already inside those 2s, a forward jump stays put.
+        private static string SeekScript(int seconds) =>
+            "if(window.player){var c=player.getCurrentTime(),d=player.getDuration()||0,t=c+(" + seconds + ");" +
+            "if(t>c&&d>0)t=Math.min(t,Math.max(c,d-2));player.seekTo(Math.max(0,t),true);}";
 
         // Guards against a second close press queuing another deferred close.
         private bool _closing;
@@ -709,6 +733,8 @@ namespace FullVid.Dialogs
                 case PlayerAction.PlayPause:
                 case PlayerAction.SeekForward:
                 case PlayerAction.SeekBackward:
+                case PlayerAction.SkipForward:
+                case PlayerAction.SkipBackward:
                 case PlayerAction.VolumeUp:
                 case PlayerAction.VolumeDown:
                     return true;

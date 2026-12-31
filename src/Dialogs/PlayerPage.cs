@@ -246,7 +246,7 @@ namespace FullVid.Dialogs
                 // and forward to C# via postMessage. WPF PreviewKeyDown misses keys once focus is
                 // inside the WebView2 HWND, so this is the reliable path — it also stops YouTube's
                 // own keyboard controls from firing. Only our shortcut keys are intercepted.
-                "var _keys={' ':1,'k':1,'K':1,'ArrowLeft':1,'ArrowRight':1,'ArrowUp':1,'ArrowDown':1," +
+                "var _keys={' ':1,'k':1,'K':1,'ArrowLeft':1,'ArrowRight':1,'ArrowUp':1,'ArrowDown':1,'PageUp':1,'PageDown':1," +
                 "'d':1,'D':1,'f':1,'F':1,'p':1,'P':1,'q':1,'Q':1,'Escape':1};" +
                 "document.addEventListener('keydown',function(e){if(_keys[e.key]){e.preventDefault();" +
                 "e.stopPropagation();try{chrome.webview.postMessage('key:'+e.key);}catch(x){}}},true);" +
